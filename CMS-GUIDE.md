@@ -62,6 +62,27 @@ You can update your site's content without touching any code.
   keeps showing in both languages. If you update the English Bio, please
   update Bio (Spanish) at the same time so the two don't drift apart.
 
+## Writing listing and neighborhood copy
+
+Describe the home and the place, never who it suits. Fair housing rules
+mean listing and neighborhood text should not say who should or would
+want to live somewhere. Stick to rooms, features, views, and nearby
+amenities, and use facts you can point to. No guarantees, and no numbers
+you can't source (prices, "best", "lowest", ratings, crime or school stats).
+
+| Instead of | Write |
+| --- | --- |
+| "Spacious family home with direct views of the Organ Mountains" | "Four-bedroom home with Organ Mountain views and a three-car garage" |
+| "Cozy starter home near Mesilla Valley" | "Three-bedroom home near Mesilla Valley with a fully fenced backyard" |
+| "A great fit for a first-time buyer" | "Tile floors in the main living areas and a roof replaced in 2023" |
+| "Room to grow into" | "Four bedrooms, a formal dining room, and a primary suite with a walk-in shower" |
+| "Perfect for retirees and quiet living" | "Cul-de-sac location, about a 10-minute drive to the Mesilla Plaza" |
+| "A great investment, prices will only go up" | "Solar panels installed in 2022" (state the fact; leave out the promise) |
+
+The same applies to the Spanish fields: describe the home in the
+Spanish (`...Es`) fields the same way, and in Spanish headings capitalize
+only the first word and proper names ("Cómo ayudo", not "Cómo Ayudo").
+
 ## What you *can't* edit here
 
 The wording on every other page — the FAQ, the mortgage calculator's

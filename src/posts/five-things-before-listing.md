@@ -1,6 +1,6 @@
 ---
 title: 5 Things to Know Before Listing Your Home
-titleEs: "5 Cosas que Debe Saber Antes de Poner su Casa a la Venta"
+titleEs: "5 cosas que debe saber antes de poner su casa a la venta"
 description: A few small fixes and the right timing can meaningfully change your sale price.
 date: 2026-02-03
 tags: seller-tips

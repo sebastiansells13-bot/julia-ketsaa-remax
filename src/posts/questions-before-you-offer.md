@@ -1,6 +1,6 @@
 ---
 title: Questions to Ask Before You Make an Offer
-titleEs: "Preguntas que Debe Hacer Antes de Presentar una Oferta"
+titleEs: "Preguntas que debe hacer antes de presentar una oferta"
 description: A few things worth checking before you put pen to paper on a home.
 date: 2026-07-14
 tags: buyer-tips
