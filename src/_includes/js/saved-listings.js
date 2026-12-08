@@ -38,11 +38,13 @@
   function refreshButton(button) {
     const slug = button.dataset.slug;
     const isSaved = SavedListings.isSaved(slug);
+    // A toggle button's name stays the same ("Save <address>") and only
+    // aria-pressed changes — a screen reader then announces "pressed" /
+    // "not pressed". Swapping the name to "Remove…" as well would make the
+    // pressed state contradict the label.
     button.setAttribute("aria-pressed", isSaved ? "true" : "false");
     const label = button.dataset.label || "listing";
-    const key = isSaved ? "saved.removeAria" : "saved.saveAria";
-    const fallback = (isSaved ? "Remove " : "Save ") + label + (isSaved ? " from" : " to") + " your saved list";
-    button.setAttribute("aria-label", window.t ? window.t(key, { label: label }) : fallback);
+    button.setAttribute("aria-label", window.t ? window.t("saved.saveAria", { label: label }) : "Save " + label);
   }
 
   function wireButton(button) {

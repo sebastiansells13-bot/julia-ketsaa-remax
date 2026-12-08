@@ -132,3 +132,30 @@ h3 {
   font-size: 1.2rem;
   letter-spacing: -0.005em;
 }
+
+// Respect the visitor's "reduce motion" OS/browser setting: no transitions,
+// animations, or smooth scrolling, and no hover "lift" on cards and buttons.
+// !important because this file loads before components.scss, whose own
+// rules would otherwise win. Hover lifts are listed by name (rather than a
+// blanket `transform: none`) so positioning transforms like the lightbox's
+// translateY(-50%) arrows aren't affected.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .hero__button--primary:hover,
+  .listing-card:hover,
+  .listing-card:focus-within,
+  .cta-banner__button:hover,
+  .contact-form button[type="submit"]:hover,
+  .neighborhood-card:hover,
+  .neighborhood-card:focus-within {
+    transform: none !important;
+  }
+}

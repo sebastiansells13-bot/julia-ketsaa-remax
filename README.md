@@ -51,7 +51,7 @@ standard, typically required elements of real-estate marketing materials.
 ## What's on the site
 
 **Listings** (`/listings/`) — search, status/beds/baths filters, sort, a
-"Just Listed"/"Open Houses"/"All Listings" tab bar, an interactive map
+"Just Listed"/"Open Houses"/"All Listings" filter-button bar, an interactive map
 showing every geocoded listing (see "All-listings map" below), a "Saved
 only" toggle, and a live-updating count/compare link. Each card links to a
 full detail page — see "Listing detail page layout" below for what's on
@@ -99,10 +99,19 @@ buyer/seller-tips posts.
 JSON-LD block sitewide, a `RealEstateListing` block per listing, a
 `BreadcrumbList` block per listing, and `FAQPage` on the FAQ page.
 
-**Accessibility** — a skip-to-content link, a labeled nav landmark, `alt`
-text on real content images, `loading="lazy"` on below-the-fold images,
-and a dedicated [Accessibility Statement](https://sebastiansells13-bot.github.io/julia-ketsaa-remax/accessibility/)
-with a footer note pointing visitors to the office phone number for help.
+**Accessibility** (targets WCAG 2.2 AA) — a skip-to-content link, a labeled
+nav landmark, `alt` text on real content images, `loading="lazy"` on
+below-the-fold images, a mobile menu that scrolls within the screen and
+closes on Escape or when focus leaves it, a listing photo lightbox built on
+a native modal `<dialog>` (focus trapped, Escape closes, arrow keys step
+through photos, "Photo 2 of 8, <address>" alt text), toggle-button
+listing filters with a screen-reader result count, a "Skip map" link before
+the Listings map, and a `prefers-reduced-motion` override in `global.scss`
+that turns off transitions and hover lifts. There's a dedicated
+[Accessibility Statement](https://sebastiansells13-bot.github.io/julia-ketsaa-remax/accessibility/)
+(with a "Known limitations" list and a "Last reviewed" date — update that
+date when you re-check the site) and a footer note pointing visitors to the
+office phone number for help.
 
 **English/Spanish toggle** — an EN/ES switch in the header (persisted per
 visitor via `localStorage`) translates this site's own chrome: nav, footer,

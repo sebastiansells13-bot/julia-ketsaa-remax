@@ -17,6 +17,9 @@
 
   if (!geocoded.length) {
     mapEl.hidden = true;
+    // Nothing to skip past once the map is hidden.
+    const skipLink = document.getElementById("listings-map-skip");
+    if (skipLink) skipLink.hidden = true;
     return;
   }
 
