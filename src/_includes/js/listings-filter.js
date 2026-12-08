@@ -20,6 +20,8 @@
   const savedCount = document.getElementById("saved-count");
   const compareLink = document.getElementById("compare-link");
   const emptyMessage = document.getElementById("listings-empty");
+  const countStatus = document.getElementById("listings-count");
+  let announceTimer = null;
 
   // Support a `?q=` URL param (used by the 404 page's search box) to land
   // on this page with a search already applied.
@@ -50,7 +52,27 @@
     if (compareLink) compareLink.hidden = count < 2;
   }
 
-  function apply() {
+  // Writes the result count into the visually hidden role="status" region
+  // so a screen reader hears what a sighted visitor sees change in the
+  // grid. Debounced (and only called after a real filter change, never on
+  // page load) so typing in the search box gives one announcement once the
+  // visitor pauses, not one per keystroke.
+  function countMessage(count) {
+    if (!count) return window.t("listings.countNone");
+    return window.t(count === 1 ? "listings.countShownOne" : "listings.countShown", { n: count });
+  }
+
+  function announce(count, delay) {
+    if (!countStatus || typeof window.t !== "function") return;
+    clearTimeout(announceTimer);
+    announceTimer = setTimeout(function () {
+      countStatus.textContent = countMessage(count);
+    }, delay);
+  }
+
+  // announceDelay: milliseconds to wait before announcing the new count, or
+  // undefined to update silently (initial load, a save elsewhere).
+  function apply(announceDelay) {
     const search = (searchInput.value || "").trim().toLowerCase();
     const status = statusSelect.value;
     const minBeds = parseFloat(bedsSelect.value) || 0;
@@ -105,6 +127,7 @@
 
     if (emptyMessage) emptyMessage.hidden = ordered.length > 0;
     updateSavedCount();
+    if (typeof announceDelay === "number") announce(ordered.length, announceDelay);
 
     // Lets listings-map.js (if present on this page) hide/show pins to
     // match — the two views should never disagree about what's visible.
@@ -121,23 +144,40 @@
     button.addEventListener("click", function () {
       activeTab = button.dataset.tab;
       tabButtons.forEach(function (btn) {
-        const isActive = btn === button;
-        btn.classList.toggle("is-active", isActive);
-        btn.setAttribute("aria-selected", String(isActive));
+        btn.setAttribute("aria-pressed", String(btn === button));
       });
-      apply();
+      applyAndAnnounce();
     });
   });
 
-  searchInput.addEventListener("input", apply);
-  statusSelect.addEventListener("change", apply);
-  bedsSelect.addEventListener("change", apply);
-  bathsSelect.addEventListener("change", apply);
-  savedOnlyCheckbox.addEventListener("change", apply);
-  sortSelect.addEventListener("change", apply);
-  // A save/unsave anywhere (this page or elsewhere) should refresh the
-  // count and, if "Saved only" is checked, the visible set too.
-  window.addEventListener("savedlistings:change", apply);
+  function applyAndAnnounce() {
+    apply(150);
+  }
 
-  apply();
+  searchInput.addEventListener("input", function () {
+    apply(400);
+  });
+  statusSelect.addEventListener("change", applyAndAnnounce);
+  bedsSelect.addEventListener("change", applyAndAnnounce);
+  bathsSelect.addEventListener("change", applyAndAnnounce);
+  savedOnlyCheckbox.addEventListener("change", applyAndAnnounce);
+  sortSelect.addEventListener("change", applyAndAnnounce);
+  // A save/unsave anywhere (this page or elsewhere) should refresh the
+  // count and, if "Saved only" is checked, the visible set too — only worth
+  // announcing in that case, since otherwise nothing in the grid changed.
+  window.addEventListener("savedlistings:change", function () {
+    apply(savedOnlyCheckbox.checked ? 150 : undefined);
+  });
+  // Re-word an already-announced count in the new language.
+  window.addEventListener("lang:changed", function () {
+    if (countStatus && countStatus.textContent) {
+      countStatus.textContent = countMessage(cards.filter(function (card) {
+        return !card.hidden;
+      }).length);
+    }
+  });
+
+  // A ?q= search from the 404 page is a filter the visitor asked for, so
+  // announce its result; a plain page load isn't.
+  apply(initialQuery ? 400 : undefined);
 })();

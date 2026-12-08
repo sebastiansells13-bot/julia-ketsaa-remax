@@ -211,8 +211,17 @@
       flex-basis: 100%;
       order: 3;
 
+      // The open menu sits in the sticky header's flow, so cap it at the
+      // space left below the header bar and let it scroll on its own
+      // (short phones, landscape, large text). --nav-offset is measured by
+      // nav.js; the fallback is the header bar's usual height. 0.85rem is
+      // the header's own bottom padding.
       &.is-open {
         display: block;
+        max-height: calc(100vh - var(--nav-offset, 4.5rem) - 0.85rem);
+        max-height: calc(100dvh - var(--nav-offset, 4.5rem) - 0.85rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
       }
     }
 
@@ -717,6 +726,38 @@
   z-index: 1;
 }
 
+// "Skip map" link just before the all-listings map: hidden until a keyboard
+// user tabs onto it, so they can jump past the map (and its focusable
+// zoom controls and pins) straight to the listing cards.
+.skip-map-link {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+
+  &:focus {
+    position: static;
+    display: inline-block;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    margin-top: 1rem;
+    padding: 0.5rem 1rem;
+    background: $color-dark;
+    color: #fff;
+    border-radius: $radius-sm;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
 // All-listings map (src/_includes/js/listings-map.js) — Leaflet needs an
 // explicit height on its container or it renders at 0px.
 .listings-map {
@@ -765,7 +806,7 @@
     border-color: $color-remax-blue;
   }
 
-  &.is-active {
+  &[aria-pressed="true"] {
     background: $color-remax-blue;
     border-color: $color-remax-blue;
     color: #fff;
@@ -1401,18 +1442,32 @@
   }
 }
 
-// Fullscreen photo lightbox (gallery.js)
+// Fullscreen photo lightbox (gallery.js) — a native modal <dialog>, so it
+// renders in the browser's top layer (no z-index needed) and the dark scrim
+// is its ::backdrop. The UA's own dialog box styles (border, padding, white
+// background, size caps) are reset so the dialog fills the screen. Only set
+// display when [open], or it would override the UA's hidden-when-closed rule.
 .lightbox {
   position: fixed;
   inset: 0;
-  z-index: 2000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(8, 8, 10, 0.92);
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
 
-  &[hidden] {
-    display: none;
+  &[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &::backdrop {
+    background: rgba(8, 8, 10, 0.92);
   }
 }
 

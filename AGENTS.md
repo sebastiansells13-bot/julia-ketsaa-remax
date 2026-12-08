@@ -88,6 +88,24 @@ Keep it up to date as the site diverges from the template.
   names only the maps). The header is sticky (`html { scroll-padding-top }` in `global.scss` keeps
   anchors clear of it) and collapses to the menu button below 72rem — the Spanish nav
   labels need that much room on one line, so re-check both languages if you add a nav item.
+  The open mobile menu is capped to the space under the header bar and scrolls on its
+  own (`max-height` from the `--nav-offset` that `nav.js` measures, `overflow-y: auto`,
+  `overscroll-behavior: contain`); `nav.js` also closes it on Escape (focus returns to
+  `#nav-toggle`) and when focus moves to something outside the header, and keeps
+  `aria-expanded` in sync. Anything new you add inside the header stays "in" the menu
+  for that focus check. The EN/ES buttons are named "English"/"Español" (`aria-label`
+  + `lang`) — fixed in each language's own name, not translated.
+- **Reduced motion**: `global.scss` ends with a `prefers-reduced-motion: reduce` block
+  that zeroes transitions/animations and cancels the hover "lift" (`translateY`) on
+  cards and buttons by selector name. Add any new hover-lift selector to that list.
+- **Photo lightbox**: `listing-detail.njk`'s `#lightbox` is a native `<dialog>` opened
+  with `showModal()` by `gallery.js` (the browser traps focus and handles Escape; the
+  scrim is `.lightbox::backdrop`). Focus goes to Close on open and back to the main
+  photo button on close; Left/Right arrows step photos; alt text is
+  `gallery.photoAlt` ("Photo 2 of 8, <address>"), set at runtime and re-set on
+  `lang:changed` (so not via `data-i18n-attr`, whose cached English would fight it).
+  Photo URLs come from each thumbnail's own `<img src>` (pathPrefixed/WebP-rewritten at
+  build), not its `data-src`.
 - **Print styles**: `src/_includes/css/print.scss` hides chrome/interactive widgets on
   `listing-detail.njk` for a clean printable flyer. If you rename or add a class there
   (a new interactive block, a new nav item, etc.), update the hide-list in that file too.
@@ -137,9 +155,17 @@ page's `titleKey` front matter — see README.md — to the DOM) power the EN/ES
   instead of stating it. Don't add school ratings, crime stats, or price/market
   figures — same rule as the no-invented-stats items under "What NOT to do".
 - **Listing tabs**: `justListed` (boolean) and `openHouse` (string) on a listing power
-  the "Just Listed"/"Open Houses" tabs on `/listings/` (`src/_includes/js/listings-filter.js`)
+  the "All"/"Just Listed"/"Open Houses" buttons on `/listings/` (`src/_includes/js/listings-filter.js`)
   and the "New" tag / open-house banner on its cards and detail page. Both are manual
   flags, same spirit as `isSample` — nothing expires or clears itself automatically.
+  Despite the `listings-tabs` class names, these are a `role="group"` of toggle buttons
+  (`aria-pressed`, styled on `[aria-pressed="true"]`), not ARIA tabs — they filter the one
+  grid rather than switch tab panels, so don't add `role="tab"` back without real
+  tabpanels and arrow-key handling. After a filter change `apply()` writes a translated
+  count (`listings.countShown`/`countShownOne`/`countNone`) into the sr-only
+  `role="status"` `#listings-count` (debounced 400ms for the search box; never on plain
+  page load). The map is a labeled `role="region"` with a focus-revealed "Skip map" link
+  (`#listings-map-skip`, hidden by `listings-map.js` when there's nothing to map).
 - **All-listings map**: `src/_includes/js/listings-map.js` (Leaflet + OpenStreetMap
   tiles, no API key) renders a pin for every listing with `lat`/`lng` set, on
   `/listings/` only — its `<script>`/`<link>` tags are gated behind

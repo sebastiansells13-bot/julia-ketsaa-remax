@@ -13,10 +13,12 @@ description: "Browse current homes for sale in Las Cruces, NM with Julia Ketsaa,
     <ul></ul>
   </div>
   {% if listings.list.length %}
-  <div class="listings-tabs" id="listings-tabs" role="tablist" aria-label="Filter listings by" data-i18n-attr="aria-label:listings.tabsLabel">
-    <button type="button" class="listings-tabs__tab is-active" data-tab="all" role="tab" aria-selected="true" data-i18n="listings.tabAll">All Listings</button>
-    <button type="button" class="listings-tabs__tab" data-tab="just-listed" role="tab" aria-selected="false" data-i18n="listings.tabJustListed">Just Listed</button>
-    <button type="button" class="listings-tabs__tab" data-tab="open-houses" role="tab" aria-selected="false" data-i18n="listings.tabOpenHouses">Open Houses</button>
+  {# A group of toggle buttons (one pressed at a time), not ARIA tabs: they
+     filter the one grid below rather than switching between tab panels. #}
+  <div class="listings-tabs" id="listings-tabs" role="group" aria-label="Filter listings by" data-i18n-attr="aria-label:listings.tabsLabel">
+    <button type="button" class="listings-tabs__tab" data-tab="all" aria-pressed="true" data-i18n="listings.tabAll">All Listings</button>
+    <button type="button" class="listings-tabs__tab" data-tab="just-listed" aria-pressed="false" data-i18n="listings.tabJustListed">Just Listed</button>
+    <button type="button" class="listings-tabs__tab" data-tab="open-houses" aria-pressed="false" data-i18n="listings.tabOpenHouses">Open Houses</button>
   </div>
   <div class="listings-toolbar" id="listings-toolbar">
     <div class="listings-toolbar__field listings-toolbar__field--search">
@@ -69,11 +71,16 @@ description: "Browse current homes for sale in Las Cruces, NM with Julia Ketsaa,
       <a href="/compare/" id="compare-link" hidden data-i18n="listings.compareLink">Compare →</a>
     </div>
   </div>
+  {# Screen-reader-only result count, filled in by listings-filter.js after
+     each filter change (left empty on page load, so nothing is announced
+     until the visitor actually filters). #}
+  <p class="sr-only" role="status" id="listings-count"></p>
   {% endif %}
 </div>
 {% if listings.list.length %}
 <div class="wrapper">
-  <div id="listings-map" class="listings-map"></div>
+  <a href="#listings-grid" class="skip-map-link" id="listings-map-skip" data-i18n="listings.skipMap">Skip map</a>
+  <div id="listings-map" class="listings-map" role="region" aria-label="Map of listings" data-i18n-attr="aria-label:listings.mapLabel"></div>
 </div>
 {% endif %}
 <section class="listings-grid wrapper" id="listings-grid">

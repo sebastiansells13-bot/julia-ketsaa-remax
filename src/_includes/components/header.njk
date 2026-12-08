@@ -16,8 +16,10 @@
         {% endfor %}
       </ul>
       <div class="lang-toggle" role="group" aria-label="Language" data-i18n-attr="aria-label:nav.languageLabel">
-        <button type="button" class="lang-toggle__btn" data-lang-toggle="en" aria-pressed="true">EN</button>
-        <button type="button" class="lang-toggle__btn" data-lang-toggle="es" aria-pressed="false">ES</button>
+        {# Each button is named in its own language (and marked lang= so a
+           screen reader pronounces it right), whichever language is active. #}
+        <button type="button" class="lang-toggle__btn" data-lang-toggle="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button type="button" class="lang-toggle__btn" data-lang-toggle="es" lang="es" aria-label="Español" aria-pressed="false">ES</button>
       </div>
     </nav>
   </div>
