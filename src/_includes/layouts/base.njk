@@ -1,4 +1,11 @@
-{%- set pageTitle = (title + " · " + (business.name or metadata.title)) if title else (business.name or metadata.title) -%}
+{#
+  Title: an optional front-matter `seoTitle` is used verbatim as the full
+  <title> and og:title (keyword title, brand last). Without it, "<title> · <name>".
+  Spanish tab title: `seoTitleEs` (full Spanish title, optional) swaps in
+  whole; a seoTitle page without one stays English. Without a seoTitle,
+  titleKey / titleEs swap just the part before " · " (see i18n.js).
+#}
+{%- set pageTitle = seoTitle if seoTitle else ((title + " · " + (business.name or metadata.title)) if title else (business.name or metadata.title)) -%}
 {%- set pageDescription = description or business.tagline or metadata.description -%}
 {%- set pageUrl = siteUrl + page.url -%}
 {%- set socialImage = siteUrl + (business.photo or "/img/hero/realty-hero.jpg") -%}
@@ -7,7 +14,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title{% if titleKey %} data-i18n-title="{{ titleKey }}"{% elif titleEs %} data-i18n-title-es="{{ titleEs }}"{% endif %}>{{ pageTitle }}</title>
+  <title{% if seoTitle %}{% if seoTitleEs %} data-i18n-title-full-es="{{ seoTitleEs }}"{% endif %}{% elif titleKey %} data-i18n-title="{{ titleKey }}"{% elif titleEs %} data-i18n-title-es="{{ titleEs }}"{% endif %}>{{ pageTitle }}</title>
   <meta name="description" content="{{ pageDescription }}">
   <link rel="canonical" href="{{ pageUrl }}">
   {% if noindex or listing.isSample %}<meta name="robots" content="noindex, nofollow">{% endif %}
@@ -26,7 +33,7 @@
   <link rel="icon" href="/favicons/favicon-16x16.png" sizes="16x16" type="image/png">
   <link rel="apple-touch-icon" href="/favicons/apple-touch-icon.png">
 
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="{{ ogType or 'website' }}">
   <meta property="og:site_name" content="{{ business.name or metadata.title }}">
   <meta property="og:title" content="{{ pageTitle }}">
   <meta property="og:description" content="{{ pageDescription }}">

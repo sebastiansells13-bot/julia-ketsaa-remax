@@ -45,7 +45,9 @@ You can update your site's content without touching any code.
   guide itself, and an optional Spanish version of each. To stay within fair
   housing rules, describe the place — history, housing styles, amenities,
   things to check before buying — and never the kind of people who live
-  there (families, retirees, students, and so on).
+  there (families, retirees, students, and so on). Two optional fields,
+  **Search Result Title** and **Search Result Description**, control how the
+  guide looks in Google; leave them blank and they're built for you.
 - **How I Can Help** — the three service cards shown on the Home and How I Help
   pages. Each card has an optional **Service Name (Spanish)** and
   **Description (Spanish)** — shown when a visitor switches the site to

@@ -216,6 +216,44 @@ photo until Julia sends a real headshot. Add it via the CMS, or drop a file
 in `src/_includes/img/agent/` and set the `photo` field in
 `src/_data/business.json` to match.
 
+## SEO: titles, structured data, and the domain
+
+- **Titles.** `base.njk` builds `<title>` as "Page · Julia Ketsaa" by default.
+  A page can set an optional `seoTitle` in its front matter to use a full
+  keyword title instead ("Las Cruces" + service, brand last, under about 60
+  characters); it's also used as `og:title`/`twitter:title`. Neighborhood
+  guides get one automatically ("Homes in <name>, Las Cruces NM · Julia
+  Ketsaa", from `src/neighborhoods/neighborhoods.json`); a guide can override
+  it with its own `seoTitle`/`seoDescription` (CMS fields), and the
+  description falls back to the summary. Keep the " · Julia Ketsaa" ending
+  by hand, since `seoTitle` is used verbatim.
+- **Spanish tab title.** Pages with a `seoTitle` have no per-page dictionary
+  key, so `seoTitleEs` (the complete Spanish title) is swapped in whole by
+  `i18n.js` (`data-i18n-title-full-es`). A `seoTitle` page without a
+  `seoTitleEs` simply keeps its English title in Spanish mode. Pages without
+  `seoTitle` still use `titleKey`/`titleEs` and swap only the part before
+  " · ".
+- **Structured data.** `RealEstateAgent` (sitewide, with `areaServed`,
+  `parentOrganization` RE/MAX Classic Realty, and `sameAs`/`image` once
+  `business.social`/`business.photo` are filled in), `BreadcrumbList` on
+  neighborhood guides and listings, `BlogPosting` on posts (`og:type`
+  "article"), `FAQPage`, and `RealEstateListing`. Builders live in
+  `eleventy.config.cjs`.
+- **robots.txt.** On a GitHub Pages project URL (`/julia-ketsaa-remax/`)
+  crawlers only read `robots.txt` at the host root, so ours is ignored until
+  a custom domain is set. Meanwhile, submit
+  `https://sebastiansells13-bot.github.io/julia-ketsaa-remax/sitemap.xml` in
+  Google Search Console (and Bing Webmaster Tools) directly.
+- **Adding a custom domain.** The site origin lives in one place,
+  `eleventy.config.cjs`; the sitemap, feed, robots.txt, canonical links,
+  Open Graph tags, and JSON-LD all derive from it. When Julia picks a domain:
+  1. Set `siteOrigin` to `https://<her-domain>` and `sitePathPrefix` to `""`.
+  2. Add a `CNAME` file containing the domain and pass it through
+     (`addPassthroughCopy("CNAME")`, next to `.nojekyll`).
+  3. Set the domain in the repo's Settings > Pages and wait for the
+     certificate; update the Google Maps key's allowed referrers.
+  4. Re-submit the sitemap in Search Console.
+
 ## Address autocomplete (optional)
 
 The Home Value form's Property Address field can offer Google-style

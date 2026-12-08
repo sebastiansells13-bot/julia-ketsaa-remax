@@ -25,6 +25,8 @@
 //   data-i18n-title="key" (on <title>) → the page name before " · Julia
 //     Ketsaa" is replaced, so the browser tab/screen reader matches too;
 //     data-i18n-title-es="Spanish text" does the same with literal CMS text
+//   data-i18n-title-full-es="Spanish title" (on <title>, pages with a
+//     `seoTitle`) -> the whole title is replaced, brand suffix included
 //   data-i18n-lang="en"|"es"    → element is shown only when that's the
 //     current language (the other is `hidden`) — for content that comes
 //     from business.json rather than the dictionary (bio, tagline,
@@ -84,6 +86,12 @@
         el.setAttribute(attr, lang === "en" ? el.dataset[cacheName] : window.t(key, vars(el)));
       });
     }
+    if (el.dataset.i18nTitleFullEs) {
+      // seoTitleEs: the complete Spanish <title> (brand suffix included),
+      // swapped in whole — used by pages that set a seoTitle.
+      if (el.dataset.i18nEnCache === undefined) el.dataset.i18nEnCache = el.textContent;
+      el.textContent = lang === "en" ? el.dataset.i18nEnCache : el.dataset.i18nTitleFullEs;
+    }
     if (el.dataset.i18nTitle || el.dataset.i18nTitleEs) {
       // <title> reads "Page · Julia Ketsaa" — swap only the part before
       // the first " · ", keeping the name suffix as rendered.
@@ -110,7 +118,7 @@
   function applyAll(lang) {
     document.documentElement.lang = lang;
     document
-      .querySelectorAll("[data-i18n], [data-i18n-placeholder], [data-i18n-attr], [data-i18n-date], [data-i18n-title], [data-i18n-title-es]")
+      .querySelectorAll("[data-i18n], [data-i18n-placeholder], [data-i18n-attr], [data-i18n-date], [data-i18n-title], [data-i18n-title-es], [data-i18n-title-full-es]")
       .forEach(function (el) {
         applyTo(el, lang);
       });
