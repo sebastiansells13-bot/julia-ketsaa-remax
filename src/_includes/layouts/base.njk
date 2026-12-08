@@ -56,6 +56,7 @@
   <script type="application/json" id="listings-data">{{ listings.list | listingsWithSlugs | dump | safe }}</script>
   <script type="application/json" id="i18n-data">{{ i18n | dump | safe }}</script>
   <script>window.SITE_BASE = "{{ sitePathPrefix }}";</script>
+  <script>window.SITE_CONTACT = {{ { phone: business.phoneCell, email: business.email } | dump | safe }};</script>
   <script>window.GOOGLE_MAPS_API_KEY = {{ googleMapsApiKey | dump | safe }};</script>
   {#
     site-data.js (window.getListingsData/readJSONArray/writeJSONArray) has

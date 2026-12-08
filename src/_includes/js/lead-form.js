@@ -16,7 +16,15 @@
 //                            build it with Nunjucks as {{ {"address": listing.address} | dump }},
 //                            NOT `| safe` (the HTML-escaping is what keeps the
 //                            embedded quotes valid inside the attribute)
+//   data-mail-subject        subject for the "Email Julia" fallback link shown while
+//                            not connected; {fieldName} placeholders are filled in
+//                            from the form's current values (e.g. "Inquiry: {listing}")
 //   a [data-lead-form-status] element for status messages
+//   an optional [data-lead-form-note] element, un-hidden while the form
+//   isn't connected, for the "call or text is fastest" note above the button
+// While not connected, submitting keeps what the visitor typed and shows the
+// not-connected message plus Call / Text / Email links (the email prefilled
+// from the form) — see window.renderContactFallback in site-data.js.
 // Messages are looked up through window.t() (i18n-runtime.js, which must
 // load before this script) so they respect the site's language toggle —
 // don't hardcode an English string in a form's markup for these two.
@@ -36,6 +44,44 @@
       }
     }
 
+    const noteEl = form.querySelector("[data-lead-form-note]");
+    if (noteEl && !isConfigured) noteEl.hidden = false;
+
+    function humanize(name) {
+      const spaced = name.replace(/([A-Z])/g, " $1");
+      return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+    }
+
+    // Subject + body for the mailto: fallback, from whatever is typed now.
+    function buildMail() {
+      const values = {};
+      const lines = [];
+      new FormData(form).forEach(function (value, key) {
+        const text = String(value).trim();
+        values[key] = text;
+        if (text) lines.push(humanize(key) + ": " + text);
+      });
+      const template = form.dataset.mailSubject || "Website inquiry";
+      const subject = template
+        .replace(/\{(\w+)\}/g, function (m, name) {
+          return values[name] || "";
+        })
+        .replace(/\s*\(\s*\)/g, "")
+        .replace(/\s+/g, " ")
+        .replace(/[:\s]+$/, "")
+        .trim();
+      return { subject: subject, body: lines.join("\n") };
+    }
+
+    let fallbackShown = false;
+    function showFallback() {
+      fallbackShown = true;
+      window.renderContactFallback(statusEl, message("notConnectedKey", "form.notConnectedGeneric"), buildMail());
+    }
+    window.addEventListener("lang:changed", function () {
+      if (fallbackShown) showFallback();
+    });
+
     function message(keyAttr, fallbackKey) {
       const key = form.dataset[keyAttr] || fallbackKey;
       return window.t ? window.t(key, vars) : key;
@@ -46,11 +92,12 @@
       if (!form.reportValidity()) return;
 
       if (!isConfigured) {
-        if (statusEl) statusEl.textContent = message("notConnectedKey", "form.notConnectedGeneric");
-        form.reset();
+        // Keep what they typed — it's prefilled into the Email link.
+        showFallback();
         return;
       }
 
+      fallbackShown = false;
       if (button) button.disabled = true;
       if (statusEl) statusEl.textContent = window.t ? window.t("form.sending") : "Sending...";
 

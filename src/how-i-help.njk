@@ -11,10 +11,11 @@ description: "How Julia Ketsaa, REALTOR® Associate Broker with RE/MAX Classic R
 </div>
 <section class="services-grid wrapper">
   {% for service in services.list %}
-  <div class="service-card">
+  <div class="service-card{% if service.link %} neighborhood-card{% endif %}">
     {% if service.icon %}<img src="{{ service.icon }}" alt="" class="service-card__icon" loading="lazy" decoding="async">{% endif %}
-    <h2>{{ bilingual(service.title, service.titleEs) }}</h2>
+    <h2>{% if service.link %}<a href="{{ service.link }}" class="neighborhood-card__link">{{ bilingual(service.title, service.titleEs) }}</a>{% else %}{{ bilingual(service.title, service.titleEs) }}{% endif %}</h2>
     <p>{{ bilingual(service.description, service.descriptionEs, "span", true) }}</p>
+    {% if service.link %}<p class="neighborhood-card__more" aria-hidden="true" data-i18n="home.learnMore">Learn more →</p>{% endif %}
   </div>
   {% endfor %}
 </section>

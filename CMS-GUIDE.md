@@ -51,7 +51,9 @@ You can update your site's content without touching any code.
   **Description (Spanish)** — shown when a visitor switches the site to
   Spanish; leave them blank and the English text shows in both languages.
   If you change a card's English text, please update its Spanish at the
-  same time.
+  same time. Each card also has an optional **Link** — a page on the site
+  (for example `/listings/` or `/home-value/`) that the whole card clicks
+  through to; leave it blank and the card isn't clickable.
 - **Testimonials** — client quotes shown on the homepage.
 - **Agent & Business Info** — your name, brokerage, tagline, contact details,
   license text and number, and bio shown across the site. Tagline, bio, and

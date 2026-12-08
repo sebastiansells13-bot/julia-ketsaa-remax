@@ -21,20 +21,38 @@
   const endpoint = form.dataset.endpoint;
   const isConfigured = endpoint && endpoint !== "NEWSLETTER_ENDPOINT_NOT_CONFIGURED";
 
+  const note = document.getElementById("newsletter-note");
+  if (note && !isConfigured) note.hidden = false;
+
+  // Not connected: keep the typed address and offer Call / Text / Email
+  // (the email prefilled) instead — see renderContactFallback in site-data.js.
+  let fallbackShown = false;
+  function showFallback() {
+    fallbackShown = true;
+    const message = window.t
+      ? window.t("newsletter.notConnected")
+      : "Thanks for the interest! Email signups aren't connected yet — check back soon, or call/text Julia directly in the meantime.";
+    window.renderContactFallback(status, message, {
+      subject: "Email list signup",
+      body: "Please add me to your email list: " + form.email.value.trim(),
+    });
+  }
+  window.addEventListener("lang:changed", function () {
+    if (fallbackShown) showFallback();
+  });
+
   form.addEventListener("submit", function (event) {
     event.preventDefault();
 
     if (!form.reportValidity()) return;
 
     if (!isConfigured) {
-      status.textContent = window.t
-        ? window.t("newsletter.notConnected")
-        : "Thanks for the interest! Email signups aren't connected yet — check back soon, or call/text Julia directly in the meantime.";
-      form.reset();
+      showFallback();
       return;
     }
 
     // Live path, once an endpoint is configured above.
+    fallbackShown = false;
     button.disabled = true;
     status.textContent = window.t ? window.t("form.sending") : "Submitting...";
 

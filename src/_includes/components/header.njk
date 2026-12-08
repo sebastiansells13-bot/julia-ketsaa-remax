@@ -4,6 +4,7 @@
       <span class="remax-wordmark"><span class="remax-wordmark__re">RE</span>/<span class="remax-wordmark__max">MAX</span></span>
       <span class="site-header__agent">{{ business.name or metadata.title }}</span>
     </a>
+    {% if business.phoneCell %}<a class="site-header__call" href="tel:{{ business.phoneCell | replace("(", "") | replace(")", "") | replace(" ", "") | replace("-", "") }}" data-i18n="header.callText">Call/Text</a>{% endif %}
     <button type="button" class="site-header__toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">
       <span class="sr-only" data-i18n="nav.menu">Menu</span>
       <span class="site-header__toggle-icon" aria-hidden="true"></span>

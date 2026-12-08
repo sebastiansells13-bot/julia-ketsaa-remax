@@ -320,6 +320,11 @@ content:
             type: string
             description: Optional. Shown when a visitor switches the site to Spanish; leave blank to show the English name in both languages.
 
+          - name: link
+            label: Link
+            type: string
+            description: Optional. A page on this site the whole card links to, e.g. /listings/ or /home-value/. Leave blank for a card that isn't clickable.
+
           - name: description
             label: Description
             type: rich-text

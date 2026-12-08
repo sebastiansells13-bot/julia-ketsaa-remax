@@ -35,4 +35,42 @@
       // silently; callers just won't persist state across reloads.
     }
   };
+  // Honest fallback for a form that isn't connected to a backend yet: show
+  // `message` in `statusEl`, followed by Call / Text / Email links (from
+  // window.SITE_CONTACT, set in base.njk from business.json) so a visitor
+  // can reach Julia right away without retyping anything. `mail` is
+  // {subject, body}, used to prefill the mailto: link. Link labels go
+  // through window.t(), so callers re-invoke this on `lang:changed` if the
+  // message is still on screen (lead-form.js and newsletter.js do).
+  window.renderContactFallback = function (statusEl, message, mail) {
+    if (!statusEl) return;
+    var tr = function (key) {
+      return window.t ? window.t(key) : key;
+    };
+    var contact = window.SITE_CONTACT || {};
+    statusEl.textContent = message;
+    var links = [];
+    var digits = (contact.phone || "").replace(/\D/g, "");
+    if (digits) {
+      links.push(["tel:" + digits, tr("form.fallbackCall")]);
+      links.push(["sms:" + digits, tr("form.fallbackText")]);
+    }
+    if (contact.email) {
+      var href = "mailto:" + contact.email;
+      if (mail) {
+        href += "?subject=" + encodeURIComponent(mail.subject || "") + "&body=" + encodeURIComponent(mail.body || "");
+      }
+      links.push([href, tr("form.fallbackEmail")]);
+    }
+    if (!links.length) return;
+    var wrap = document.createElement("span");
+    wrap.className = "contact-fallback";
+    links.forEach(function (item) {
+      var a = document.createElement("a");
+      a.href = item[0];
+      a.textContent = item[1];
+      wrap.appendChild(a);
+    });
+    statusEl.appendChild(wrap);
+  };
 })();
