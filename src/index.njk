@@ -13,7 +13,15 @@ eleventyNavigation:
 {% from "macros/bilingual.njk" import bilingual %}
 {% from "macros/neighborhood-card.njk" import neighborhoodCard %}
 <div class="hero hero--photo">
-  <img class="hero__bg" src="/img/hero/realty-hero.jpg" alt="" width="1920" height="900">
+  {#
+    Pre-sized width variants (WebP + JPG fallback) committed under
+    img/hero/ — see README.md's "Hero image" section before replacing the
+    photo. realty-hero.jpg is the 1920px original, also the og:image.
+  #}
+  <picture>
+    <source type="image/webp" sizes="100vw" srcset="/img/hero/realty-hero-640.webp 640w, /img/hero/realty-hero-1024.webp 1024w, /img/hero/realty-hero-1600.webp 1600w, /img/hero/realty-hero.webp 1920w">
+    <img class="hero__bg" src="/img/hero/realty-hero.jpg" sizes="100vw" srcset="/img/hero/realty-hero-640.jpg 640w, /img/hero/realty-hero-1024.jpg 1024w, /img/hero/realty-hero-1600.jpg 1600w, /img/hero/realty-hero.jpg 1920w" alt="" width="1920" height="900" fetchpriority="high" decoding="async">
+  </picture>
   <div class="hero__content wrapper">
     <p class="hero__title">{{ business.title }}</p>
     <h1>{{ business.name }}</h1>

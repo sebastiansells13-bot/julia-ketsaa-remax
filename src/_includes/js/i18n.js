@@ -35,8 +35,8 @@
 //     a Spanish translation never has to be kept in sync with a separate
 //     copy of the English text living in this file.
 // Relies on window.t()/window.i18nLang() from i18n-runtime.js, which must
-// load before this script (see base.njk) — that file owns parsing the
-// #i18n-data dictionary island.
+// load before this script (see base.njk) — that file owns reading the
+// dictionary (window.I18N_DATA, from the hashed /assets/js/i18n.<hash>.js).
 (function () {
   if (typeof window.t !== "function") return;
 

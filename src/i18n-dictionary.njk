@@ -1,0 +1,13 @@
+---
+permalink: "{{ i18nAssetPath }}"
+layout: null
+eleventyExcludeFromCollections: true
+---
+{#-
+  The EN/ES dictionary (src/_data/i18n.json) as one content-hashed script,
+  loaded by base.njk right before i18n-runtime.js — so ~50 KB of strings is
+  downloaded once and cached, instead of inlined into every page's HTML.
+  The file name changes whenever i18n.json does (see i18nAssetPath in
+  eleventy.config.cjs). JSON is valid JavaScript, so `dump` is all it takes.
+-#}
+window.I18N_DATA = {{ i18n | dump | safe }};
