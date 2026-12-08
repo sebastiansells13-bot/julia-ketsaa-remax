@@ -70,6 +70,9 @@ want to live somewhere. Stick to rooms, features, views, and nearby
 amenities, and use facts you can point to. No guarantees, and no numbers
 you can't source (prices, "best", "lowest", ratings, crime or school stats).
 
+The right-hand column shows the kind of detail to use; the specifics in it are
+illustrations. Only write details that are true of the home you're listing.
+
 | Instead of | Write |
 | --- | --- |
 | "Spacious family home with direct views of the Organ Mountains" | "Four-bedroom home with Organ Mountain views and a three-car garage" |
