@@ -56,7 +56,15 @@
     function buildMail() {
       const values = {};
       const lines = [];
+      // Fields inside a hidden section (e.g. the listing form's tour fields
+      // while "I'd also like to schedule a tour" is unticked) aren't part of
+      // what the visitor asked, so they stay out of the email.
+      const skipped = new Set();
+      Array.prototype.forEach.call(form.elements, function (el) {
+        if (el.name && el.closest("[hidden]")) skipped.add(el.name);
+      });
       new FormData(form).forEach(function (value, key) {
+        if (skipped.has(key)) return;
         const text = String(value).trim();
         values[key] = text;
         if (text) lines.push(humanize(key) + ": " + text);
