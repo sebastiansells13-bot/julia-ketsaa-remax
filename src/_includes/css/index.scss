@@ -1,4 +1,5 @@
-@import "variables";
-@import "global";
-@import "components";
-@import "print";
+// Each partial pulls in the design tokens itself (`@use "variables" as *;`),
+// so this entry point only sets the order the CSS is emitted in.
+@use "global";
+@use "components";
+@use "print";

@@ -1,3 +1,6 @@
+@use "sass:color";
+@use "variables" as *;
+
 .site-header {
   position: sticky;
   top: 0;
@@ -146,7 +149,7 @@
     transition: background 0.15s ease;
 
     &:hover {
-      background: darken($color-remax-red, 8%);
+      background: color.adjust($color-remax-red, $lightness: -8%);
     }
 
     &:focus-visible {
@@ -337,7 +340,7 @@
     cursor: pointer;
 
     &:hover {
-      background: darken($color-remax-red, 8%);
+      background: color.adjust($color-remax-red, $lightness: -8%);
     }
 
     &:disabled {
@@ -604,8 +607,8 @@
     border-color: $color-remax-red;
 
     &:hover {
-      background: darken($color-remax-red, 6%);
-      border-color: darken($color-remax-red, 6%);
+      background: color.adjust($color-remax-red, $lightness: -6%);
+      border-color: color.adjust($color-remax-red, $lightness: -6%);
       transform: translateY(-1px);
     }
   }
@@ -1657,7 +1660,7 @@
     color: #fff;
 
     &:hover {
-      background: darken($color-remax-blue, 8%);
+      background: color.adjust($color-remax-blue, $lightness: -8%);
     }
   }
 }
@@ -2027,7 +2030,7 @@
     cursor: pointer;
 
     &:hover {
-      background: darken($color-remax-red, 8%);
+      background: color.adjust($color-remax-red, $lightness: -8%);
     }
   }
 }
@@ -2121,7 +2124,7 @@
   }
 
   &:hover {
-    background: darken($color-remax-red, 6%);
+    background: color.adjust($color-remax-red, $lightness: -6%);
     transform: translateY(-1px);
   }
 }
@@ -2307,7 +2310,7 @@
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
     &:hover {
-      border-color: darken($color-border, 12%);
+      border-color: color.adjust($color-border, $lightness: -12%);
     }
 
     &:focus-visible {
@@ -2340,7 +2343,7 @@
   transition: background 0.15s ease, transform 0.15s ease;
 
   &:hover {
-    background: darken($color-remax-red, 6%);
+    background: color.adjust($color-remax-red, $lightness: -6%);
     transform: translateY(-1px);
   }
 

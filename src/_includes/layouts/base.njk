@@ -25,8 +25,9 @@
   {#
     Leaflet (the all-listings map on /listings/, src/_includes/js/listings-map.js)
     only loads here, not sitewide — no other page needs a ~150KB map library.
+    Self-hosted from node_modules (leafletDir, see eleventy.config.cjs).
   #}
-  {% if page.url == "/listings/" %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endif %}
+  {% if page.url == "/listings/" %}<link rel="stylesheet" href="{{ leafletDir }}/leaflet.css">{% endif %}
 
   <link rel="icon" href="/favicons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicons/favicon-32x32.png" sizes="32x32" type="image/png">
@@ -56,12 +57,16 @@
   {#
     Every listing (with a precomputed slug) as plain JSON, for client-side
     scripts that need to look up listing details from a slug in
-    localStorage (recently-viewed, compare) without a page reload. Not
-    application/ld+json — this is data for our own scripts, not structured
-    data for crawlers.
+    localStorage without a page reload. Not application/ld+json — this is
+    data for our own scripts, not structured data for crawlers. Only the
+    pages whose scripts call window.getListingsData() get it: /listings/
+    (recently-viewed.js's strip, listings-map.js) and /compare/
+    (compare.js). Add a page here if a new script on it needs the data —
+    getListingsData() returns [] without it, so those scripts find nothing.
   #}
+  {% if page.url == "/listings/" or page.url == "/compare/" %}
   <script type="application/json" id="listings-data">{{ listings.list | listingsWithSlugs | dump | safe }}</script>
-  <script type="application/json" id="i18n-data">{{ i18n | dump | safe }}</script>
+  {% endif %}
   <script>window.SITE_BASE = "{{ sitePathPrefix }}";</script>
   <script>window.SITE_CONTACT = {{ { phone: business.phoneCell, email: business.email } | dump | safe }};</script>
   <script>window.GOOGLE_MAPS_API_KEY = {{ googleMapsApiKey | dump | safe }};</script>
@@ -74,27 +79,32 @@
     load time (share-listing.js's captured default label) or calling
     window.t() (newsletter.js, saved-listings.js, mortgage-calculator.js,
     lead-form.js, compare.js, listings-map.js) needs both already in place.
-    All these scripts are `defer`, so they still run after DOMContentLoaded
-    and in this exact source order.
+    All these scripts are `defer`: they run once the HTML is parsed, in
+    this exact source order, and before DOMContentLoaded fires.
+    The dictionary script (i18nAssetPath, built from src/i18n-dictionary.njk)
+    defines window.I18N_DATA for i18n-runtime.js, so it goes right before it.
+    Every /js/ URL goes through versionedAsset (?v=<content hash>, see
+    eleventy.config.cjs) so a new deploy never runs against cached old JS.
   #}
-  <script src="/js/site-data.js" defer></script>
-  <script src="/js/i18n-runtime.js" defer></script>
-  <script src="/js/i18n.js" defer></script>
-  <script src="/js/nav.js" defer></script>
-  <script src="/js/newsletter.js" defer></script>
-  <script src="/js/saved-listings.js" defer></script>
-  <script src="/js/listings-filter.js" defer></script>
-  <script src="/js/mortgage-calculator.js" defer></script>
-  <script src="/js/lead-form.js" defer></script>
-  <script src="/js/recently-viewed.js" defer></script>
-  <script src="/js/compare.js" defer></script>
-  <script src="/js/listing-inquiry-form.js" defer></script>
-  <script src="/js/share-listing.js" defer></script>
-  <script src="/js/gallery.js" defer></script>
-  <script src="/js/address-autocomplete.js" defer></script>
+  <script src="{{ '/js/site-data.js' | versionedAsset }}" defer></script>
+  <script src="{{ i18nAssetPath }}" defer></script>
+  <script src="{{ '/js/i18n-runtime.js' | versionedAsset }}" defer></script>
+  <script src="{{ '/js/i18n.js' | versionedAsset }}" defer></script>
+  <script src="{{ '/js/nav.js' | versionedAsset }}" defer></script>
+  <script src="{{ '/js/newsletter.js' | versionedAsset }}" defer></script>
+  <script src="{{ '/js/saved-listings.js' | versionedAsset }}" defer></script>
+  <script src="{{ '/js/listings-filter.js' | versionedAsset }}" defer></script>
+  <script src="{{ '/js/mortgage-calculator.js' | versionedAsset }}" defer></script>
+  <script src="{{ '/js/lead-form.js' | versionedAsset }}" defer></script>
+  <script src="{{ '/js/recently-viewed.js' | versionedAsset }}" defer></script>
+  <script src="{{ '/js/compare.js' | versionedAsset }}" defer></script>
+  <script src="{{ '/js/listing-inquiry-form.js' | versionedAsset }}" defer></script>
+  <script src="{{ '/js/share-listing.js' | versionedAsset }}" defer></script>
+  <script src="{{ '/js/gallery.js' | versionedAsset }}" defer></script>
+  <script src="{{ '/js/address-autocomplete.js' | versionedAsset }}" defer></script>
   {% if page.url == "/listings/" %}
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
-  <script src="/js/listings-map.js" defer></script>
+  <script src="{{ leafletDir }}/leaflet.js" defer></script>
+  <script src="{{ '/js/listings-map.js' | versionedAsset }}" defer></script>
   {% endif %}
 </body>
 </html>

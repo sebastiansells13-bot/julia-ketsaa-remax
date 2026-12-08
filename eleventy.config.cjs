@@ -17,12 +17,38 @@ function contentHash(filePath) {
   return createHash("sha256").update(readFileSync(filePath)).digest("hex").slice(0, 12);
 }
 
+// Note: GitHub Pages itself can't set a far-future/immutable Cache-Control
+// header (it always sends max-age=600), so today these hashes mainly
+// guarantee a deploy never pairs new HTML with a stale cached file; the
+// long-lived caching pays off once the site sits behind a CDN that can.
 const assetFiles = {
   stylesheet: "src/_includes/css/index.css",
+  i18n: "src/_data/i18n.json",
 };
 const assetPaths = {
   stylesheet: `/assets/css/index.${contentHash(assetFiles.stylesheet)}.css`,
 };
+
+// Leaflet (the /listings/ map) is self-hosted out of node_modules rather than
+// loaded from a CDN — see the passthrough below. The version is part of the
+// path so upgrading the package busts any cached copy.
+const leafletVersion = JSON.parse(readFileSync("node_modules/leaflet/package.json", "utf8")).version;
+const leafletDir = `/assets/leaflet-${leafletVersion}`;
+
+// "/js/nav.js" → "/js/nav.js?v=<content hash>". Scripts under /js/ keep
+// stable filenames (they're plain passthrough copies), so the query string
+// is what makes a deploy's HTML fetch that deploy's JS instead of a copy
+// cached from the previous one. Cached per build in production; recomputed
+// on every render in dev so an edited script is picked up by hot reload.
+const versionCache = new Map();
+function versionedAsset(urlPath) {
+  const match = /^\/js\/([\w.-]+\.js)$/.exec(urlPath || "");
+  if (!match) return urlPath;
+  if (isProduction && versionCache.has(urlPath)) return versionCache.get(urlPath);
+  const versioned = `${urlPath}?v=${contentHash(`src/_includes/js/${match[1]}`)}`;
+  if (isProduction) versionCache.set(urlPath, versioned);
+  return versioned;
+}
 
 // ONE source of truth for where the site lives. Changing domains is an edit to
 // these two constants (plus the CNAME + pathPrefix steps in README.md's
@@ -86,6 +112,11 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.watchIgnores.add("**/.DS_Store");
   eleventyConfig.setDataDeepMerge(true);
   eleventyConfig.addGlobalData("assetPaths", assetPaths);
+  // The EN/ES dictionary (src/_data/i18n.json), emitted once as a
+  // content-hashed script (src/i18n-dictionary.njk) instead of being inlined
+  // into every page — a function so watch-mode rebuilds re-hash it.
+  eleventyConfig.addGlobalData("i18nAssetPath", () => `/assets/js/i18n.${contentHash(assetFiles.i18n)}.js`);
+  eleventyConfig.addGlobalData("leafletDir", leafletDir);
   eleventyConfig.addGlobalData("siteUrl", siteUrl);
   eleventyConfig.addGlobalData("siteOrigin", siteOrigin);
   eleventyConfig.addGlobalData("sitePathPrefix", sitePathPrefix);
@@ -109,6 +140,7 @@ module.exports = function (eleventyConfig) {
   });
 
   eleventyConfig.addFilter("slugify", slugify);
+  eleventyConfig.addFilter("versionedAsset", versionedAsset);
 
   // During `npm start`, serve source images directly instead of copying
   // them into `dev/` on every rebuild. Production media is optimized by
@@ -128,6 +160,15 @@ module.exports = function (eleventyConfig) {
       "assets/fonts/inter-latin-wght-normal.woff2",
     "node_modules/@fontsource-variable/fraunces/files/fraunces-latin-standard-normal.woff2":
       "assets/fonts/fraunces-latin-standard-normal.woff2",
+  });
+  // Self-hosted Leaflet (BSD-2-Clause), same idea: no third-party CDN
+  // request. leaflet.css finds its control/marker images through the
+  // relative images/ folder, so that's copied alongside it.
+  eleventyConfig.addPassthroughCopy({
+    "node_modules/leaflet/dist/leaflet.js": `${leafletDir.slice(1)}/leaflet.js`,
+    "node_modules/leaflet/dist/leaflet.js.map": `${leafletDir.slice(1)}/leaflet.js.map`,
+    "node_modules/leaflet/dist/leaflet.css": `${leafletDir.slice(1)}/leaflet.css`,
+    "node_modules/leaflet/dist/images": `${leafletDir.slice(1)}/images`,
   });
   eleventyConfig.addPassthroughCopy(".nojekyll");
   // No CNAME yet — this deploys to the GitHub Pages project URL until Julia

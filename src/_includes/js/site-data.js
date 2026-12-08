@@ -7,13 +7,16 @@
 // feature, not throw. No dependency on i18n or anything else here, so this
 // loads first.
 (function () {
+  // The island is only rendered on pages whose scripts need it (/listings/
+  // and /compare/ — see base.njk); everywhere else this is an empty list.
   window.getListingsData = function () {
     var dataEl = document.getElementById("listings-data");
-    if (!dataEl) return null;
+    if (!dataEl) return [];
     try {
-      return JSON.parse(dataEl.textContent);
+      var parsed = JSON.parse(dataEl.textContent);
+      return Array.isArray(parsed) ? parsed : [];
     } catch (err) {
-      return null;
+      return [];
     }
   };
 

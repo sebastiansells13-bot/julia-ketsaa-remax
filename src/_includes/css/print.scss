@@ -1,3 +1,5 @@
+@use "variables" as *;
+
 // Printable listing flyer. Hides site chrome/interactive widgets that don't
 // make sense on paper; keeps the property photo, facts, and Julia's contact
 // info so a printout works as a standalone handout (open houses, etc).

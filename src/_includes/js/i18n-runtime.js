@@ -4,16 +4,11 @@
 // share-listing.js, mortgage-calculator.js, compare.js, listings-map.js.
 // Must load before all of those (see base.njk) — each one just calls
 // window.t(key) / window.i18nLang() and assumes both already exist.
+// The dictionary itself is window.I18N_DATA, defined by the content-hashed
+// /assets/js/i18n.<hash>.js script (src/i18n-dictionary.njk) that base.njk
+// loads immediately before this one.
 (function () {
-  let dict = {};
-  const dataEl = document.getElementById("i18n-data");
-  if (dataEl) {
-    try {
-      dict = JSON.parse(dataEl.textContent);
-    } catch (err) {
-      dict = {};
-    }
-  }
+  const dict = window.I18N_DATA && typeof window.I18N_DATA === "object" ? window.I18N_DATA : {};
 
   function i18nLang() {
     try {

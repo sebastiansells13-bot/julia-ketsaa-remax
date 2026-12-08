@@ -1,12 +1,18 @@
 // "All Listings" map on the /listings/ page — one pin per listing that has
 // `lat`/`lng` set, each with a popup linking to that listing's own page.
-// Built on Leaflet + OpenStreetMap tiles (loaded only on this page — see
-// base.njk), the same free, no-API-key approach Julia's broker site
-// (BoldTrail) uses for its own map search. A listing with no coordinates
-// simply gets no pin — no guessed or fake placement.
+// Built on Leaflet (self-hosted, loaded only on this page — see base.njk)
+// + OpenStreetMap tiles, the same free, no-API-key approach Julia's broker
+// site (BoldTrail) uses for its own map search. A listing with no
+// coordinates simply gets no pin — no guessed or fake placement.
 (function () {
   const mapEl = document.getElementById("listings-map");
-  if (!mapEl || typeof L === "undefined" || typeof window.t !== "function") return;
+  if (!mapEl) return;
+  // Leaflet failed to load (blocked, offline) — hide the container rather
+  // than leave an empty, fixed-height box on the page.
+  if (typeof L === "undefined" || typeof window.t !== "function") {
+    mapEl.hidden = true;
+    return;
+  }
 
   const listings = window.getListingsData();
   if (!listings) return;

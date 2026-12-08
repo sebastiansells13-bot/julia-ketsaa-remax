@@ -1,3 +1,5 @@
+@use "variables" as *;
+
 // Self-hosted variable fonts, copied out of node_modules at build time (see
 // the @fontsource-variable passthrough in eleventy.config.cjs). The paths
 // are relative to this stylesheet's own /assets/css/ URL so they keep
