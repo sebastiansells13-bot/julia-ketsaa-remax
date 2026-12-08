@@ -1,6 +1,6 @@
 ---
 title: What Happens After Your Offer Is Accepted
-titleEs: "Qué Pasa Después de que Aceptan su Oferta"
+titleEs: "Qué pasa después de que aceptan su oferta"
 description: A general walkthrough of the stretch between an accepted offer and closing day.
 date: 2026-08-18
 tags: buyer-tips
