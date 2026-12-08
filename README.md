@@ -72,7 +72,10 @@ This Property" form (which also carries an "I'd also like to schedule a
 tour" checkbox that reveals tour-specific fields — a combined form,
 kept as one section instead of two, to keep the listing page shorter).
 All four are fully built and validated but **not connected to a real
-backend yet** — see "What isn't connected yet" below.
+backend yet** — see "What isn't connected yet" below. Until then, a form
+keeps what the visitor typed and offers Call / Text / Email links (the
+email prefilled from the form), and a short note above each submit button
+says calling or texting is the fastest way to reach Julia.
 
 **Other pages** — [FAQ](https://sebastiansells13-bot.github.io/julia-ketsaa-remax/faq/)
 (generic buying/selling questions, `FAQPage` schema), [Why Live in Las Cruces](https://sebastiansells13-bot.github.io/julia-ketsaa-remax/why-las-cruces/)
@@ -157,6 +160,13 @@ on-page message instead of submitting until it's pointed at a real backend:
   a form's `data-endpoint` attribute (in `contact-form.njk`, `home-value.njk`,
   or `listing-inquiry-form.njk`) at a real service (Formspree, Netlify Forms,
   etc.) to go live
+
+While unconnected, submitting doesn't clear the form: the status message is
+followed by Call / Text / Email links (`window.renderContactFallback` in
+`src/_includes/js/site-data.js`; phone and email come from `business.json`
+via `window.SITE_CONTACT` in `base.njk`). A form sets its email subject with
+`data-mail-subject`. Once a real `data-endpoint` is set, the note and
+fallback links stop appearing and the form submits normally.
 
 `src/privacy.njk` describes this accurately today — update it when any of
 the above gets connected, or if analytics gets added.

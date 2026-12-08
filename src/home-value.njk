@@ -17,6 +17,7 @@ permalink: /home-value/
     data-endpoint="HOME_VALUE_ENDPOINT_NOT_CONFIGURED"
     data-not-connected-key="homevalue.notConnected"
     data-success-key="homevalue.success"
+    data-mail-subject="Home value estimate: {address} ({timeframe})"
     method="post"
   >
     <div class="contact-form__row">
@@ -49,6 +50,7 @@ permalink: /home-value/
       <label for="hv-message"><span data-i18n="form.anythingElse">Anything else?</span> <span class="contact-form__optional" data-i18n="form.optional">(optional)</span></label>
       <textarea id="hv-message" name="message" rows="4"></textarea>
     </div>
+    <p class="contact-form__note" data-lead-form-note hidden data-i18n="form.notConnectedNote">This form isn't connected yet, so calling or texting Julia is the fastest way to reach her.</p>
     <button type="submit" data-i18n="homevalue.button">Get My Free Estimate</button>
     <p class="contact-form__status" data-lead-form-status role="status" aria-live="polite"></p>
   </form>

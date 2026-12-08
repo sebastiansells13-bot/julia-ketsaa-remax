@@ -54,7 +54,7 @@
   nav ul {
     list-style: none;
     display: flex;
-    gap: 1.35rem;
+    gap: 1rem;
     margin: 0;
     padding: 0;
   }
@@ -128,6 +128,33 @@
     }
   }
 
+  // Compact tap-to-call pill, visible at every width. On desktop it sits
+  // last in the row (after the nav + language toggle); on phones it moves
+  // next to the menu button (see the max-width block below).
+  .site-header__call {
+    order: 4;
+    flex-shrink: 0;
+    display: inline-block;
+    padding: 0.4rem 0.9rem;
+    border-radius: $radius-pill;
+    background: $color-remax-red;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: darken($color-remax-red, 8%);
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-remax-blue;
+      outline-offset: 2px;
+    }
+  }
+
   .site-header__toggle {
     display: none;
     background: none;
@@ -166,12 +193,17 @@
     }
   }
 
-  // Eight nav items plus the EN/ES toggle need ~68rem of room in one line
-  // (the Spanish labels are the longer set);
-  // below that (phones and tablets) they collapse behind the menu button.
-  @media (max-width: 68rem) {
+  // Eight nav items, the EN/ES toggle, and the Call/Text pill need ~71rem of
+  // room in one line (the Spanish labels are the longer set);
+  // below that (phones and tablets) the nav collapses behind the menu button.
+  @media (max-width: 72rem) {
     .site-header__toggle {
       display: block;
+    }
+
+    .site-header__call {
+      order: 0;
+      margin-left: auto;
     }
 
     nav {
@@ -303,6 +335,13 @@
       opacity: 0.6;
       cursor: not-allowed;
     }
+  }
+
+  .newsletter-form__note {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 0.85rem;
+    color: $color-dark-muted;
   }
 
   .newsletter-form__status {
@@ -1137,6 +1176,14 @@
   font-size: 0.85rem;
 }
 
+.agent-bio__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin-top: 0;
+  font-weight: 600;
+}
+
 // A single blog post (layouts/post.njk) — capped at a comfortable reading
 // width rather than the full 72rem .wrapper.
 .post {
@@ -1163,6 +1210,22 @@
     li {
       margin: 0.5rem 0;
     }
+  }
+}
+
+// Related-guides links under a post (layouts/post.njk).
+.post__related {
+  max-width: 46rem;
+  padding-bottom: 0.5rem;
+
+  h2 {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.25rem;
   }
 }
 
@@ -2238,6 +2301,41 @@
   color: $color-muted;
 }
 
+// Muted "this form isn't connected yet — call or text" note above the submit
+// button (un-hidden by lead-form.js only while the form has no real endpoint).
+.contact-form__note {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 0.85rem;
+  color: $color-muted;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// Call / Text / Email links shown under the status message of a form that
+// isn't connected yet (window.renderContactFallback in site-data.js). Also
+// used inside the newsletter band, where the text is white.
+.contact-fallback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin-top: 0.5rem;
+  font-weight: 700;
+
+  a {
+    color: $color-remax-red-text;
+  }
+}
+
+.newsletter-form .contact-fallback a {
+  color: #fff;
+}
+
+.newsletter-form__note[hidden] {
+  display: none;
+}
+
 // Google Places autocomplete dropdown (see src/_includes/js/address-autocomplete.js,
 // used on the Home Value form's address field). Google appends this to
 // <body> itself, outside any of this site's own containers, so it's styled
@@ -2357,7 +2455,11 @@
 }
 
 .neighborhood-guide__back {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
   padding-bottom: 3rem;
+  font-weight: 600;
 }
 
 // /relocating/ — section headings over the shared .services-grid cards.

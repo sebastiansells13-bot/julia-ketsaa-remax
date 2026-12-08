@@ -2,6 +2,7 @@
 layout: layouts/base.njk
 ---
 {% from "macros/bilingual.njk" import bilingual %}
+{% from "macros/neighborhood-card.njk" import neighborhoodCard %}
 <article class="wrapper neighborhood-guide">
   <nav class="breadcrumbs" aria-label="Breadcrumb" data-i18n-attr="aria-label:nav.breadcrumbLabel">
     <a href="/" data-i18n="nav.home">Home</a> <span aria-hidden="true">/</span>
@@ -46,4 +47,23 @@ layout: layouts/base.njk
   </div>
   <a href="/contact/" class="cta-banner__button" data-i18n="home.heroContact">Contact Julia</a>
 </div>
-<p class="wrapper neighborhood-guide__back"><a href="/neighborhoods/" data-i18n="nbhd.allGuides">← All neighborhood guides</a></p>
+<p class="wrapper neighborhood-guide__back">
+  <a href="/listings/" data-i18n="nbhd.seeListings">See current listings →</a>
+  <a href="/neighborhoods/" data-i18n="nbhd.allGuides">← All neighborhood guides</a>
+</p>
+
+{% set otherGuides = [] %}
+{% for guide in collections.neighborhoods %}{% if guide.url != page.url %}{% set _ = otherGuides.push(guide) %}{% endif %}{% endfor %}
+{% if otherGuides.length %}
+<section class="wrapper">
+  <div class="section-heading">
+    <h2 data-i18n="nbhd.moreGuides">More neighborhood guides</h2>
+    <a href="/neighborhoods/" data-i18n="home.allNeighborhoods">All neighborhood guides →</a>
+  </div>
+</section>
+<section class="services-grid wrapper">
+  {% for guide in otherGuides | head(3) %}
+  {{ neighborhoodCard(guide) }}
+  {% endfor %}
+</section>
+{% endif %}
