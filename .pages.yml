@@ -95,6 +95,20 @@ content:
         type: string
         description: Optional. Usually the same as the English name.
 
+      - name: seoTitle
+        label: Search Result Title (optional)
+        type: string
+        description: Optional. The title shown in Google and the browser tab, ending in your name. Leave blank to use "Homes in <name>, Las Cruces NM". Keep it under 60 characters.
+        options:
+          maxlength: 60
+
+      - name: seoDescription
+        label: Search Result Description (optional)
+        type: string
+        description: Optional. The snippet shown under the title in Google. Leave blank to use the Summary. Max 160 characters.
+        options:
+          maxlength: 160
+
       - name: order
         label: Display Order
         type: number

@@ -2,6 +2,7 @@
 layout: layouts/base.njk
 ---
 {% from "macros/bilingual.njk" import bilingual %}
+<script type="application/ld+json">{{ { title: title, description: description, date: date, url: page.url, image: image } | blogPostingSchema(siteUrl, business) | safe }}</script>
 <article class="wrapper post">
   <h1>{{ bilingual(title, titleEs) }}</h1>
   <time datetime="{{ date | htmlDateString }}" data-i18n-date>{{ date | readableDate }}</time>

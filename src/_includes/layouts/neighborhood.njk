@@ -3,6 +3,12 @@ layout: layouts/base.njk
 ---
 {% from "macros/bilingual.njk" import bilingual %}
 {% from "macros/neighborhood-card.njk" import neighborhoodCard %}
+{% set crumbs = [
+  { name: "Home", url: "/" },
+  { name: "Neighborhood Guides", url: "/neighborhoods/" },
+  { name: title }
+] %}
+<script type="application/ld+json">{{ crumbs | breadcrumbSchema(siteUrl) | safe }}</script>
 <article class="wrapper neighborhood-guide">
   <nav class="breadcrumbs" aria-label="Breadcrumb" data-i18n-attr="aria-label:nav.breadcrumbLabel">
     <a href="/" data-i18n="nav.home">Home</a> <span aria-hidden="true">/</span>

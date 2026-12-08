@@ -203,6 +203,15 @@ page's `titleKey` front matter — see README.md — to the DOM) power the EN/ES
   page's "Request a Showing" quick-action button) check the box and reveal the fields on
   click. Don't split this back into two forms without also reverting the quick-action
   buttons, which both point at the merged form's single `#ask-about-listing` anchor now.
+- **SEO titles and site origin**: `seoTitle` (optional front matter, used verbatim as
+  `<title>`/`og:title`) and `seoTitleEs` (full Spanish title, swapped in by `i18n.js`
+  via `data-i18n-title-full-es`; without it a `seoTitle` page stays English in Spanish
+  mode). Neighborhood guides compute both in `neighborhoods.json`. The site origin is
+  defined once, in `eleventy.config.cjs` (`siteOrigin` + `sitePathPrefix` -> `siteUrl`,
+  all exposed as globals); sitemap, feed, robots.txt and JSON-LD use them, so never hardcode
+  the host. Adding a domain: set `siteOrigin`, set `sitePathPrefix` to `""`, add and pass
+  through a `CNAME` (full steps in README.md's "SEO" section). `robots.txt` is ignored on
+  a GitHub Pages project path.
 - **Deployment**: pushes to `main` build the site and deploy to GitHub Pages;
   pull requests run the build to catch errors but do not deploy.
 

@@ -1,7 +1,7 @@
 ---
 title: What Happens After Your Offer Is Accepted
 titleEs: "Qué pasa después de que aceptan su oferta"
-description: A general walkthrough of the stretch between an accepted offer and closing day.
+description: "What happens between an accepted offer and closing day on a Las Cruces, NM home: earnest money, inspection, appraisal, and final steps."
 date: 2026-08-18
 tags: buyer-tips
 bodyEs: |

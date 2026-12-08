@@ -24,18 +24,24 @@ const assetPaths = {
   stylesheet: `/assets/css/index.${contentHash(assetFiles.stylesheet)}.css`,
 };
 
-// Absolute site origin + pathPrefix, with no trailing slash — used to build
-// absolute URLs (canonical links, Open Graph/Twitter tags, JSON-LD) that
-// can't rely on html-base-plugin's automatic root-relative rewriting.
-// Update this alongside `pathPrefix` below once Julia has a real domain.
-const siteUrl = "https://sebastiansells13-bot.github.io/julia-ketsaa-remax";
-// Same value as the `pathPrefix` returned below (no trailing slash) —
-// exposed as global data so base.njk can hand it to client-side scripts as
+// ONE source of truth for where the site lives. Changing domains is an edit to
+// these two constants (plus the CNAME + pathPrefix steps in README.md's
+// "Adding a custom domain"):
+//   siteOrigin     — scheme + host, no path, no trailing slash
+//   sitePathPrefix — "" on its own domain, "/repo-name" on a GitHub Pages
+//                    project URL (no trailing slash)
+// Everything else derives from them: `siteUrl` (canonical links, Open Graph,
+// JSON-LD, sitemap, feed, robots.txt) and the `pathPrefix` Eleventy returns
+// below, which html-base-plugin uses to rewrite root-relative hrefs/src.
+const siteOrigin = "https://sebastiansells13-bot.github.io";
+// Exposed as global data so base.njk can hand it to client-side scripts as
 // `window.SITE_BASE`. JS-constructed URLs (recently-viewed, compare) build
 // links from data read out of localStorage at runtime, so they can't rely
 // on html-base-plugin's build-time rewriting the way server-rendered hrefs
 // do — they need this to prefix their own links correctly.
 const sitePathPrefix = "/julia-ketsaa-remax";
+// Absolute site URL (origin + pathPrefix), no trailing slash.
+const siteUrl = `${siteOrigin}${sitePathPrefix}`;
 
 // Powers the "What's My Home Worth?" address autocomplete
 // (src/_includes/js/address-autocomplete.js) via the Google Maps
@@ -71,7 +77,7 @@ module.exports = function (eleventyConfig) {
   // of using this plugin's hostname, for that reason.
   eleventyConfig.addPlugin(sitemap, {
     sitemap: {
-      hostname: "https://sebastiansells13-bot.github.io",
+      hostname: siteOrigin,
     },
   });
 
@@ -81,6 +87,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.setDataDeepMerge(true);
   eleventyConfig.addGlobalData("assetPaths", assetPaths);
   eleventyConfig.addGlobalData("siteUrl", siteUrl);
+  eleventyConfig.addGlobalData("siteOrigin", siteOrigin);
   eleventyConfig.addGlobalData("sitePathPrefix", sitePathPrefix);
   eleventyConfig.addGlobalData("googleMapsApiKey", googleMapsApiKey);
 
@@ -125,7 +132,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy(".nojekyll");
   // No CNAME yet — this deploys to the GitHub Pages project URL until Julia
   // has a real domain. Once she does: add a CNAME file with that domain,
-  // pass it through here, and flip pathPrefix (below) to "/".
+  // pass it through here, and set sitePathPrefix (top of this file) to "".
 
   let markdownLibrary = markdownIt({
     html: true,
@@ -171,6 +178,28 @@ module.exports = function (eleventyConfig) {
         addressRegion: business.addressRegion,
         postalCode: business.postalCode,
         addressCountry: "US",
+      },
+      // Towns Julia serves: Las Cruces, Mesilla (it has its own neighborhood
+      // guide) and the county they sit in.
+      areaServed: [
+        { "@type": "City", name: "Las Cruces", containedInPlace: { "@type": "State", name: "New Mexico" } },
+        { "@type": "City", name: "Mesilla", containedInPlace: { "@type": "State", name: "New Mexico" } },
+        { "@type": "AdministrativeArea", name: "Doña Ana County", containedInPlace: { "@type": "State", name: "New Mexico" } },
+      ],
+      // The brokerage she hangs her license with. Office phone and address
+      // come from business.json (it stores only one address).
+      parentOrganization: {
+        "@type": "Organization",
+        name: "RE/MAX Classic Realty",
+        telephone: business.phoneOffice,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: business.streetAddress,
+          addressLocality: business.addressLocality,
+          addressRegion: business.addressRegion,
+          postalCode: business.postalCode,
+          addressCountry: "US",
+        },
       },
     };
     if (sameAs.length) schema.sameAs = sameAs;
@@ -307,6 +336,28 @@ module.exports = function (eleventyConfig) {
         name: crumb.name,
         item: crumb.url ? `${absoluteSiteUrl}${crumb.url}` : undefined,
       })),
+    };
+    return JSON.stringify(schema, null, 2);
+  });
+
+  // Renders a blog post as a schema.org BlogPosting JSON-LD block
+  // (layouts/post.njk). dateModified = date: posts carry no separate
+  // "updated" field.
+  eleventyConfig.addFilter("blogPostingSchema", (post, absoluteSiteUrl, business) => {
+    const iso = new Date(post.date).toISOString().slice(0, 10);
+    const url = `${absoluteSiteUrl}${post.url}`;
+    const schema = {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: post.title,
+      description: post.description,
+      datePublished: iso,
+      dateModified: iso,
+      inLanguage: "en",
+      url,
+      mainEntityOfPage: url,
+      image: post.image ? `${absoluteSiteUrl}${post.image}` : undefined,
+      author: { "@type": "Person", name: (business && business.name) || "Julia Ketsaa" },
     };
     return JSON.stringify(schema, null, 2);
   });

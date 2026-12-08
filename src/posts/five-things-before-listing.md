@@ -1,7 +1,7 @@
 ---
 title: 5 Things to Know Before Listing Your Home
 titleEs: "5 cosas que debe saber antes de poner su casa a la venta"
-description: A few small fixes and the right timing can meaningfully change your sale price.
+description: "Planning to sell in Las Cruces, NM? Five things to know before listing your home, from small fixes and pricing to photos and timing."
 date: 2026-02-03
 tags: seller-tips
 bodyEs: |
