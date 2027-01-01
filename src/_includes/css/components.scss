@@ -1,3 +1,6 @@
+@use "sass:color";
+@use "variables" as *;
+
 .site-header {
   position: sticky;
   top: 0;
@@ -54,7 +57,7 @@
   nav ul {
     list-style: none;
     display: flex;
-    gap: 1.35rem;
+    gap: 1rem;
     margin: 0;
     padding: 0;
   }
@@ -128,6 +131,33 @@
     }
   }
 
+  // Compact tap-to-call pill, visible at every width. On desktop it sits
+  // last in the row (after the nav + language toggle); on phones it moves
+  // next to the menu button (see the max-width block below).
+  .site-header__call {
+    order: 4;
+    flex-shrink: 0;
+    display: inline-block;
+    padding: 0.4rem 0.9rem;
+    border-radius: $radius-pill;
+    background: $color-remax-red;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: color.adjust($color-remax-red, $lightness: -8%);
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-remax-blue;
+      outline-offset: 2px;
+    }
+  }
+
   .site-header__toggle {
     display: none;
     background: none;
@@ -166,12 +196,17 @@
     }
   }
 
-  // Eight nav items plus the EN/ES toggle need ~68rem of room in one line
-  // (the Spanish labels are the longer set);
-  // below that (phones and tablets) they collapse behind the menu button.
-  @media (max-width: 68rem) {
+  // Eight nav items, the EN/ES toggle, and the Call/Text pill need ~71rem of
+  // room in one line (the Spanish labels are the longer set);
+  // below that (phones and tablets) the nav collapses behind the menu button.
+  @media (max-width: 72rem) {
     .site-header__toggle {
       display: block;
+    }
+
+    .site-header__call {
+      order: 0;
+      margin-left: auto;
     }
 
     nav {
@@ -179,8 +214,17 @@
       flex-basis: 100%;
       order: 3;
 
+      // The open menu sits in the sticky header's flow, so cap it at the
+      // space left below the header bar and let it scroll on its own
+      // (short phones, landscape, large text). --nav-offset is measured by
+      // nav.js; the fallback is the header bar's usual height. 0.85rem is
+      // the header's own bottom padding.
       &.is-open {
         display: block;
+        max-height: calc(100vh - var(--nav-offset, 4.5rem) - 0.85rem);
+        max-height: calc(100dvh - var(--nav-offset, 4.5rem) - 0.85rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
       }
     }
 
@@ -296,13 +340,20 @@
     cursor: pointer;
 
     &:hover {
-      background: darken($color-remax-red, 8%);
+      background: color.adjust($color-remax-red, $lightness: -8%);
     }
 
     &:disabled {
       opacity: 0.6;
       cursor: not-allowed;
     }
+  }
+
+  .newsletter-form__note {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 0.85rem;
+    color: $color-dark-muted;
   }
 
   .newsletter-form__status {
@@ -556,8 +607,8 @@
     border-color: $color-remax-red;
 
     &:hover {
-      background: darken($color-remax-red, 6%);
-      border-color: darken($color-remax-red, 6%);
+      background: color.adjust($color-remax-red, $lightness: -6%);
+      border-color: color.adjust($color-remax-red, $lightness: -6%);
       transform: translateY(-1px);
     }
   }
@@ -678,6 +729,38 @@
   z-index: 1;
 }
 
+// "Skip map" link just before the all-listings map: hidden until a keyboard
+// user tabs onto it, so they can jump past the map (and its focusable
+// zoom controls and pins) straight to the listing cards.
+.skip-map-link {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+
+  &:focus {
+    position: static;
+    display: inline-block;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    margin-top: 1rem;
+    padding: 0.5rem 1rem;
+    background: $color-dark;
+    color: #fff;
+    border-radius: $radius-sm;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
 // All-listings map (src/_includes/js/listings-map.js) — Leaflet needs an
 // explicit height on its container or it renders at 0px.
 .listings-map {
@@ -726,7 +809,7 @@
     border-color: $color-remax-blue;
   }
 
-  &.is-active {
+  &[aria-pressed="true"] {
     background: $color-remax-blue;
     border-color: $color-remax-blue;
     color: #fff;
@@ -1137,6 +1220,14 @@
   font-size: 0.85rem;
 }
 
+.agent-bio__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin-top: 0;
+  font-weight: 600;
+}
+
 // A single blog post (layouts/post.njk) — capped at a comfortable reading
 // width rather than the full 72rem .wrapper.
 .post {
@@ -1163,6 +1254,22 @@
     li {
       margin: 0.5rem 0;
     }
+  }
+}
+
+// Related-guides links under a post (layouts/post.njk).
+.post__related {
+  max-width: 46rem;
+  padding-bottom: 0.5rem;
+
+  h2 {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.25rem;
   }
 }
 
@@ -1338,18 +1445,32 @@
   }
 }
 
-// Fullscreen photo lightbox (gallery.js)
+// Fullscreen photo lightbox (gallery.js) — a native modal <dialog>, so it
+// renders in the browser's top layer (no z-index needed) and the dark scrim
+// is its ::backdrop. The UA's own dialog box styles (border, padding, white
+// background, size caps) are reset so the dialog fills the screen. Only set
+// display when [open], or it would override the UA's hidden-when-closed rule.
 .lightbox {
   position: fixed;
   inset: 0;
-  z-index: 2000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(8, 8, 10, 0.92);
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
 
-  &[hidden] {
-    display: none;
+  &[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &::backdrop {
+    background: rgba(8, 8, 10, 0.92);
   }
 }
 
@@ -1539,7 +1660,7 @@
     color: #fff;
 
     &:hover {
-      background: darken($color-remax-blue, 8%);
+      background: color.adjust($color-remax-blue, $lightness: -8%);
     }
   }
 }
@@ -1909,7 +2030,7 @@
     cursor: pointer;
 
     &:hover {
-      background: darken($color-remax-red, 8%);
+      background: color.adjust($color-remax-red, $lightness: -8%);
     }
   }
 }
@@ -2003,7 +2124,7 @@
   }
 
   &:hover {
-    background: darken($color-remax-red, 6%);
+    background: color.adjust($color-remax-red, $lightness: -6%);
     transform: translateY(-1px);
   }
 }
@@ -2189,7 +2310,7 @@
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
     &:hover {
-      border-color: darken($color-border, 12%);
+      border-color: color.adjust($color-border, $lightness: -12%);
     }
 
     &:focus-visible {
@@ -2222,7 +2343,7 @@
   transition: background 0.15s ease, transform 0.15s ease;
 
   &:hover {
-    background: darken($color-remax-red, 6%);
+    background: color.adjust($color-remax-red, $lightness: -6%);
     transform: translateY(-1px);
   }
 
@@ -2236,6 +2357,41 @@
   margin: 0.75rem 0 0;
   font-size: 0.9rem;
   color: $color-muted;
+}
+
+// Muted "this form isn't connected yet — call or text" note above the submit
+// button (un-hidden by lead-form.js only while the form has no real endpoint).
+.contact-form__note {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 0.85rem;
+  color: $color-muted;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// Call / Text / Email links shown under the status message of a form that
+// isn't connected yet (window.renderContactFallback in site-data.js). Also
+// used inside the newsletter band, where the text is white.
+.contact-fallback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin-top: 0.5rem;
+  font-weight: 700;
+
+  a {
+    color: $color-remax-red-text;
+  }
+}
+
+.newsletter-form .contact-fallback a {
+  color: #fff;
+}
+
+.newsletter-form__note[hidden] {
+  display: none;
 }
 
 // Google Places autocomplete dropdown (see src/_includes/js/address-autocomplete.js,
@@ -2357,7 +2513,11 @@
 }
 
 .neighborhood-guide__back {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
   padding-bottom: 3rem;
+  font-weight: 600;
 }
 
 // /relocating/ — section headings over the shared .services-grid cards.

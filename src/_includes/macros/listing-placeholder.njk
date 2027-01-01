@@ -2,7 +2,9 @@
   A small original illustration used when a listing has no real photo yet —
   deliberately illustrated rather than photographic, so a sample listing
   never reads as "here's a photo of the actual house." Cycles through 4
-  palettes so sample cards don't look identical.
+  palettes so sample cards don't look identical. Decorative, so hidden from
+  screen readers: the visible "Sample" badge (and the detail page's sample
+  banner) already says this isn't a real listing photo.
 #}
 {% macro listingPlaceholder(seed) %}
 {% set palettes = [
@@ -12,7 +14,7 @@
   { bg: "#eaf1fb", house: "#101820", roof: "#003da5" }
 ] %}
 {% set p = palettes[seed % 4] %}
-<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" class="listing-placeholder" role="img" aria-label="Illustration standing in for a listing photo" data-i18n-attr="aria-label:listing.placeholderLabel">
+<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" class="listing-placeholder" aria-hidden="true" focusable="false">
   <rect width="320" height="200" fill="{{ p.bg }}"/>
   <circle cx="256" cy="46" r="24" fill="#f5c344"/>
   <polygon points="0,150 55,92 110,150" fill="#c9bfae" opacity="0.45"/>

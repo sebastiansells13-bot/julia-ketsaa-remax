@@ -2,6 +2,8 @@
   "layout": "layouts/neighborhood.njk",
   "permalink": "/neighborhoods/{{ page.fileSlug }}/",
   "eleventyComputed": {
-    "description": "{{ summary }}"
+    "description": "{{ seoDescription or summary }}",
+    "seoTitle": "{{ seoTitle or ('Homes in ' + title + ', Las Cruces NM · Julia Ketsaa') | safe }}",
+    "seoTitleEs": "{{ seoTitleEs or ('Casas en ' + (titleEs or title) + ', Las Cruces NM · Julia Ketsaa') | safe }}"
   }
 }

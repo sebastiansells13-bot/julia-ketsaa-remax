@@ -2,6 +2,8 @@
 layout: layouts/page.njk
 title: Home
 titleKey: nav.home
+seoTitle: "Las Cruces REALTOR® · Julia Ketsaa, RE/MAX Classic Realty"
+seoTitleEs: "REALTOR® en Las Cruces · Julia Ketsaa, RE/MAX Classic Realty"
 description: "Julia Ketsaa, REALTOR® Associate Broker with RE/MAX Classic Realty, helps buyers and sellers find their next home in Las Cruces, NM."
 eleventyNavigation:
   key: Home
@@ -11,7 +13,15 @@ eleventyNavigation:
 {% from "macros/bilingual.njk" import bilingual %}
 {% from "macros/neighborhood-card.njk" import neighborhoodCard %}
 <div class="hero hero--photo">
-  <img class="hero__bg" src="/img/hero/realty-hero.jpg" alt="" width="1920" height="900">
+  {#
+    Pre-sized width variants (WebP + JPG fallback) committed under
+    img/hero/ — see README.md's "Hero image" section before replacing the
+    photo. realty-hero.jpg is the 1920px original, also the og:image.
+  #}
+  <picture>
+    <source type="image/webp" sizes="100vw" srcset="/img/hero/realty-hero-640.webp 640w, /img/hero/realty-hero-1024.webp 1024w, /img/hero/realty-hero-1600.webp 1600w, /img/hero/realty-hero.webp 1920w">
+    <img class="hero__bg" src="/img/hero/realty-hero.jpg" sizes="100vw" srcset="/img/hero/realty-hero-640.jpg 640w, /img/hero/realty-hero-1024.jpg 1024w, /img/hero/realty-hero-1600.jpg 1600w, /img/hero/realty-hero.jpg 1920w" alt="" width="1920" height="900" fetchpriority="high" decoding="async">
+  </picture>
   <div class="hero__content wrapper">
     <p class="hero__title">{{ business.title }}</p>
     <h1>{{ business.name }}</h1>
@@ -22,6 +32,24 @@ eleventyNavigation:
     </div>
   </div>
 </div>
+
+<section class="services-grid wrapper home-paths">
+  <div class="service-card neighborhood-card">
+    <h2><a href="/home-value/" class="neighborhood-card__link" data-i18n="homevalue.heading">What's My Home Worth?</a></h2>
+    <p data-i18n="home.pathHomeValueText">Get a free, no-obligation estimate based on recent sales near you.</p>
+    <p class="neighborhood-card__more" aria-hidden="true" data-i18n="home.learnMore">Learn more →</p>
+  </div>
+  <div class="service-card neighborhood-card">
+    <h2><a href="/relocating/" class="neighborhood-card__link" data-i18n="home.pathRelocateH">Moving to Las Cruces?</a></h2>
+    <p data-i18n="home.pathRelocateText">Commutes, utilities, and how to buy a home from a distance.</p>
+    <p class="neighborhood-card__more" aria-hidden="true" data-i18n="home.learnMore">Learn more →</p>
+  </div>
+  <div class="service-card neighborhood-card">
+    <h2><a href="/neighborhoods/" class="neighborhood-card__link" data-i18n="home.pathNbhdH">Explore Neighborhoods</a></h2>
+    <p data-i18n="home.pathNbhdText">Guides to the housing, setting, and amenities of each part of town.</p>
+    <p class="neighborhood-card__more" aria-hidden="true" data-i18n="home.learnMore">Learn more →</p>
+  </div>
+</section>
 
 <section class="wrapper">
   <div class="section-heading">
@@ -45,10 +73,11 @@ eleventyNavigation:
 </section>
 <section class="services-grid wrapper">
   {% for service in services.list %}
-  <div class="service-card">
+  <div class="service-card{% if service.link %} neighborhood-card{% endif %}">
     {% if service.icon %}<img src="{{ service.icon }}" alt="" class="service-card__icon" loading="lazy" decoding="async">{% endif %}
-    <h3>{{ bilingual(service.title, service.titleEs) }}</h3>
+    <h3>{% if service.link %}<a href="{{ service.link }}" class="neighborhood-card__link">{{ bilingual(service.title, service.titleEs) }}</a>{% else %}{{ bilingual(service.title, service.titleEs) }}{% endif %}</h3>
     <p>{{ bilingual(service.description, service.descriptionEs, "span", true) }}</p>
+    {% if service.link %}<p class="neighborhood-card__more" aria-hidden="true" data-i18n="home.learnMore">Learn more →</p>{% endif %}
   </div>
   {% endfor %}
 </section>

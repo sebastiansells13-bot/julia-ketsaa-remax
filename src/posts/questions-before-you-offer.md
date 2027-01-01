@@ -1,7 +1,7 @@
 ---
 title: Questions to Ask Before You Make an Offer
 titleEs: "Preguntas que debe hacer antes de presentar una oferta"
-description: A few things worth checking before you put pen to paper on a home.
+description: "Buying in Las Cruces, NM? Questions worth asking before you make an offer on a home, from why it's for sale to what stays with the house."
 date: 2026-07-14
 tags: buyer-tips
 bodyEs: |

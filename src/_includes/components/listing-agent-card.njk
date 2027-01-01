@@ -9,6 +9,6 @@
     <p class="listing-agent-card__label" data-i18n="listingdetail.yourAgent">Your Agent</p>
     <p class="listing-agent-card__name">{{ business.name }}</p>
     <p class="listing-agent-card__title">{{ business.title }}</p>
-    {% if business.phoneCell %}<a href="tel:{{ business.phoneCell }}" class="listing-agent-card__phone">{{ business.phoneCell }}</a>{% endif %}
+    {% if business.phoneCell %}<a href="tel:{{ business.phoneCell }}" class="listing-agent-card__phone">{{ business.phoneCell }}</a> <span aria-hidden="true">·</span> <a href="sms:{{ business.phoneCell | replace("(", "") | replace(")", "") | replace(" ", "") | replace("-", "") }}" class="listing-agent-card__phone" data-i18n="contact.textLink">Text</a>{% endif %}
   </div>
 </div>

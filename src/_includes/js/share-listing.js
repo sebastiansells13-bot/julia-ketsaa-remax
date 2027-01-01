@@ -7,16 +7,26 @@
   if (!button) return;
 
   const label = button.querySelector("span");
-  const defaultText = label ? label.textContent : "Share";
+  // Screen-reader-only role="status" region next to the button
+  // (listing-detail.njk), so "Link copied" is announced, not just shown.
+  const status = document.getElementById("share-status");
+  let revertTimer = null;
 
-  function flash(text, revertAfter) {
+  // Read the default label fresh each time (rather than capturing it once at
+  // page load) so it comes back in the right language after a toggle.
+  function defaultText() {
+    return window.t ? window.t("listingdetail.share") : "Share";
+  }
+
+  function flash(text) {
+    if (status) status.textContent = text;
     if (!label) return;
     label.textContent = text;
-    if (revertAfter) {
-      setTimeout(function () {
-        label.textContent = defaultText;
-      }, 2000);
-    }
+    clearTimeout(revertTimer);
+    revertTimer = setTimeout(function () {
+      label.textContent = defaultText();
+      if (status) status.textContent = "";
+    }, 2000);
   }
 
   button.addEventListener("click", async function () {
@@ -37,9 +47,9 @@
 
     try {
       await navigator.clipboard.writeText(location.href);
-      flash(window.t ? window.t("share.linkCopied") : "Link copied!", true);
+      flash(window.t ? window.t("share.linkCopied") : "Link copied!");
     } catch (err) {
-      flash(window.t ? window.t("share.copyFailed") : "Copy failed — copy from the address bar", true);
+      flash(window.t ? window.t("share.copyFailed") : "Copy failed — copy from the address bar");
     }
   });
 })();

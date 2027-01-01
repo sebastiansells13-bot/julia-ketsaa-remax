@@ -35,13 +35,15 @@ eleventyComputed:
 
   <div class="listing-detail__media" id="listing-gallery">
     {% if gallery.length %}
-    <button type="button" class="listing-detail__media-main" data-gallery-open aria-label="View larger photo">
-      <img src="{{ gallery[0] }}" alt="{{ listing.address }}" data-gallery-main-img>
+    {# gallery.js keeps the main photo's alt ("Photo 2 of 8, <address>") in
+       step with the selected thumbnail and the language toggle. #}
+    <button type="button" class="listing-detail__media-main" data-gallery-open aria-haspopup="dialog" aria-label="View larger photo" data-i18n-attr="aria-label:gallery.viewLarger">
+      <img src="{{ gallery[0] }}" alt="{% if gallery.length > 1 %}Photo 1 of {{ gallery.length }}, {% endif %}{{ listing.address }}" data-gallery-main-img data-address="{{ listing.address }}">
     </button>
     {% if gallery.length > 1 %}
     <div class="listing-detail__thumbs">
       {% for img in gallery %}
-      <button type="button" class="listing-detail__thumb{% if loop.first %} is-active{% endif %}" data-gallery-thumb data-src="{{ img }}" aria-label="Photo {{ loop.index }} of {{ gallery.length }}">
+      <button type="button" class="listing-detail__thumb{% if loop.first %} is-active{% endif %}" data-gallery-thumb data-src="{{ img }}"{% if loop.first %} aria-current="true"{% endif %} aria-label="Photo {{ loop.index }} of {{ gallery.length }}" data-i18n-attr="aria-label:gallery.thumbLabel" data-i18n-vars="{{ {n: loop.index, total: gallery.length} | dump }}">
         <img src="{{ img }}" alt="" loading="lazy" decoding="async">
       </button>
       {% endfor %}
@@ -73,6 +75,7 @@ eleventyComputed:
       <button type="button" class="listing-detail__share" data-share-listing data-title="{{ listing.address }}, {{ listing.location }}">
         <span data-i18n="listingdetail.share">Share</span>
       </button>
+      <p class="sr-only" role="status" id="share-status"></p>
     </div>
   </div>
 
@@ -173,12 +176,17 @@ eleventyComputed:
   {% endif %}
 </div>
 
-<div class="lightbox" id="lightbox" hidden>
+{% if gallery.length %}
+{# Native modal <dialog> (gallery.js opens it with showModal()): the browser
+   traps focus inside it, Escape closes it, and the page behind is inert. #}
+<dialog class="lightbox" id="lightbox" aria-label="Photos of {{ listing.address }}" data-i18n-attr="aria-label:gallery.dialogLabel" data-i18n-vars="{{ {address: listing.address} | dump }}">
   <button type="button" class="lightbox__close" data-lightbox-close aria-label="Close" data-i18n-attr="aria-label:gallery.close">&times;</button>
   <button type="button" class="lightbox__prev" data-lightbox-prev aria-label="Previous photo" data-i18n-attr="aria-label:gallery.prev">&larr;</button>
   <img class="lightbox__img" id="lightbox-img" src="" alt="">
   <button type="button" class="lightbox__next" data-lightbox-next aria-label="Next photo" data-i18n-attr="aria-label:gallery.next">&rarr;</button>
-</div>
+  <p class="sr-only" aria-live="polite" id="lightbox-status"></p>
+</dialog>
+{% endif %}
 
 <script type="application/ld+json">{{ listing | listingSchema(siteUrl, slug) | safe }}</script>
 <script type="application/ld+json">{{ crumbs | breadcrumbSchema(siteUrl) | safe }}</script>

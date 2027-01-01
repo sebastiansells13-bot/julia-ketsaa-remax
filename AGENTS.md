@@ -12,7 +12,11 @@ Keep it up to date as the site diverges from the template.
 - **Build**: `npm run build` (cleans output, compiles Sass, builds the Eleventy site with
   original, unoptimized media into `docs/`)
 - **CI build**: `npm run build:ci` (GitHub Actions only — runs `npm run build`, then
-  optimizes referenced images with `scripts/optimize-media.mjs`)
+  `scripts/optimize-media.mjs`: every JPG/PNG under `docs/img/` gets a WebP copy with
+  its longest edge capped at 1600px, and `src`/`srcset` references in the HTML are
+  rewritten to it. It skips any image that already has a `.webp` sibling (and leaves
+  its references alone) and any image whose WebP would be larger than the original)
+- **Node**: 22 or newer (`.nvmrc`, `engines` in `package.json`; CI uses 22)
 
 ## Architecture
 
@@ -23,7 +27,26 @@ Keep it up to date as the site diverges from the template.
   GitHub Actions to GitHub Pages)
 - **Templates**: Nunjucks for layouts and pages; Markdown for blog posts
 - **Styling**: Sass, compiled from `src/_includes/css/index.scss` to a content-hashed,
-  cache-busted `index.<hash>.css` (see `assetPaths` in `eleventy.config.cjs`)
+  cache-busted `index.<hash>.css` (see `assetPaths` in `eleventy.config.cjs`). Module
+  system only: each partial starts with `@use "variables" as *;` (plus `@use "sass:color";`
+  where it needs `color.adjust`/`color.scale`), and `index.scss` `@use`s them in output
+  order. No `@import` and no global color functions (`darken()` etc.) — `npm run sass`
+  compiles with zero deprecation warnings; keep it that way.
+- **Asset cache-busting**: the stylesheet (`index.<hash>.css`) and the EN/ES dictionary
+  (`/assets/js/i18n.<hash>.js`) carry a content hash in their file names; every `/js/*.js`
+  script tag in `base.njk` goes through the `versionedAsset` filter (`?v=<content hash>`);
+  self-hosted Leaflet lives under a versioned `/assets/leaflet-<version>/` folder. Add any
+  new `/js/` script through `versionedAsset` too, so a deploy never mixes new HTML with
+  old JS. Note GitHub Pages always sends `Cache-Control: max-age=600` and can't be told
+  to cache "far-future/immutable" — today the hashes mean a deploy is picked up as a
+  whole; the long-lived caching only pays off once the site sits behind a CDN that can
+  set that header.
+- **Hero image**: `src/index.njk` serves the homepage photo through a `<picture>` with
+  pre-sized width variants committed under `src/_includes/img/hero/`
+  (`realty-hero-{640,1024,1600}.{webp,jpg}` plus the 1920px `realty-hero.jpg`/`.webp`),
+  `sizes="100vw"`, `fetchpriority="high"`. `realty-hero.jpg` stays the `og:image`.
+  Replacing the photo means regenerating all eight files with sharp (see README.md's
+  "Hero image").
 - **Content editing**: Pages CMS (`.pages.yml`) — the client edits structured content
   (posts, listings, services, testimonials, business info) through a GitHub-authenticated
   web UI with no code exposure. See `CMS-GUIDE.md` for the client-facing walkthrough.
@@ -38,7 +61,8 @@ Keep it up to date as the site diverges from the template.
   see the "Language toggle" bullet below.
 - **Eleventy filters** (all in `eleventy.config.cjs`): `slugify`, `listingsWithSlugs`
   (adds a precomputed `slug` to each listing, used by the `#listings-data` JSON island
-  in `base.njk`), `galleryImages` (combines a listing's cover `image` + `images` into
+  in `base.njk` — rendered only on `/listings/` and `/compare/`, the pages whose scripts
+  read it), `galleryImages` (combines a listing's cover `image` + `images` into
   one gallery array), `embedVideoUrl` (normalizes a YouTube/Vimeo URL to an embed src),
   `businessSchema`/`listingSchema`/`faqSchema`/`breadcrumbSchema` (JSON-LD builders).
 - **Client-side scripts needing the pathPrefix**: any script that builds a link at
@@ -56,7 +80,9 @@ Keep it up to date as the site diverges from the template.
   call site or changing the markup, so all three don't need editing separately again.
 - **Shared listings-data/localStorage helpers**: `src/_includes/js/site-data.js` (loads
   first, before i18n) exposes `window.getListingsData()` (parses the `#listings-data`
-  JSON island — used by `compare.js`, `listings-map.js`, `recently-viewed.js`) and
+  JSON island — used by `compare.js`, `listings-map.js`, `recently-viewed.js`'s strip;
+  returns `[]` on pages without the island, so add a page to the island's
+  `{% if page.url == ... %}` in `base.njk` if a new script there needs the data) and
   `window.readJSONArray`/`writeJSONArray` (a JSON array in localStorage with silent
   failure in private mode/disabled storage/quota — used by `saved-listings.js` and
   `recently-viewed.js`). Add to these rather than re-inlining the same parse/try-catch
@@ -70,6 +96,15 @@ Keep it up to date as the site diverges from the template.
   validate/submit/honesty logic in a new one-off script, and don't hardcode an English
   message string into a form's markup — add a dictionary key instead (see README.md's
   "How the language toggle works").
+  While a form isn't connected, submitting does NOT reset it: `lead-form.js` (and
+  `newsletter.js`) show the not-connected message plus Call / Text / Email links built by
+  `window.renderContactFallback` (in `site-data.js`), with the mailto: subject/body
+  prefilled from what the visitor typed (`data-mail-subject` on the form, `{fieldName}`
+  placeholders). The phone/email come from `window.SITE_CONTACT` (set in `base.njk` from
+  `business.json`) — never hardcode them. A muted `[data-lead-form-note]` line above the
+  submit button ("call or text is fastest") is un-hidden only while there's no real
+  endpoint. The header has a Call/Text pill (`.site-header__call`) at all widths, and
+  the footer and listing agent card carry `sms:` links beside the phone numbers.
 - **Design tokens & fonts**: colors (`$color-bg`/`$color-surface`/`$color-sand`/
   `$color-dark`…), radii (`$radius-sm/md/lg/pill`), and shadows (`$shadow-sm/md`) live in
   `src/_includes/css/variables.scss` — use them rather than new literal values. Fonts
@@ -77,8 +112,26 @@ Keep it up to date as the site diverges from the template.
   passthrough in `eleventy.config.cjs` and `@font-face` in `global.scss`; don't switch to a
   Google Fonts `<link>` (a third-party service the Privacy Notice doesn't list — it
   names only the maps). The header is sticky (`html { scroll-padding-top }` in `global.scss` keeps
-  anchors clear of it) and collapses to the menu button below 68rem — the Spanish nav
+  anchors clear of it) and collapses to the menu button below 72rem — the Spanish nav
   labels need that much room on one line, so re-check both languages if you add a nav item.
+  The open mobile menu is capped to the space under the header bar and scrolls on its
+  own (`max-height` from the `--nav-offset` that `nav.js` measures, `overflow-y: auto`,
+  `overscroll-behavior: contain`); `nav.js` also closes it on Escape (focus returns to
+  `#nav-toggle`) and when focus moves to something outside the header, and keeps
+  `aria-expanded` in sync. Anything new you add inside the header stays "in" the menu
+  for that focus check. The EN/ES buttons are named "English"/"Español" (`aria-label`
+  + `lang`) — fixed in each language's own name, not translated.
+- **Reduced motion**: `global.scss` ends with a `prefers-reduced-motion: reduce` block
+  that zeroes transitions/animations and cancels the hover "lift" (`translateY`) on
+  cards and buttons by selector name. Add any new hover-lift selector to that list.
+- **Photo lightbox**: `listing-detail.njk`'s `#lightbox` is a native `<dialog>` opened
+  with `showModal()` by `gallery.js` (the browser traps focus and handles Escape; the
+  scrim is `.lightbox::backdrop`). Focus goes to Close on open and back to the main
+  photo button on close; Left/Right arrows step photos; alt text is
+  `gallery.photoAlt` ("Photo 2 of 8, <address>"), set at runtime and re-set on
+  `lang:changed` (so not via `data-i18n-attr`, whose cached English would fight it).
+  Photo URLs come from each thumbnail's own `<img src>` (pathPrefixed/WebP-rewritten at
+  build), not its `data-src`.
 - **Print styles**: `src/_includes/css/print.scss` hides chrome/interactive widgets on
   `listing-detail.njk` for a clean printable flyer. If you rename or add a class there
   (a new interactive block, a new nav item, etc.), update the hide-list in that file too.
@@ -90,7 +143,10 @@ Keep it up to date as the site diverges from the template.
   (an env var, `GOOGLE_MAPS_API_KEY` — never hardcode a real key into `eleventy.config.cjs`
   or a template). No key, no script load — the field just stays a plain input.
 - **Language toggle**: `src/_includes/js/i18n-runtime.js` (loads first; exposes
-  `window.t(key, vars)` / `window.i18nLang()` from the `#i18n-data` dictionary island) and
+  `window.t(key, vars)` / `window.i18nLang()` from `window.I18N_DATA`, which the
+  content-hashed `/assets/js/i18n.<hash>.js` script — built from `src/_data/i18n.json` by
+  `src/i18n-dictionary.njk`, loaded right before it — defines; the dictionary is no longer
+  inlined into every page) and
   `src/_includes/js/i18n.js` (loads second; applies `[data-i18n]`/`[data-i18n-placeholder]`/
   `[data-i18n-lang]`, plus `data-i18n-attr`/`data-i18n-vars`/`data-i18n-date` and a
 page's `titleKey` front matter — see README.md — to the DOM) power the EN/ES buttons in the header, backed by the flat
@@ -128,14 +184,25 @@ page's `titleKey` front matter — see README.md — to the DOM) power the EN/ES
   instead of stating it. Don't add school ratings, crime stats, or price/market
   figures — same rule as the no-invented-stats items under "What NOT to do".
 - **Listing tabs**: `justListed` (boolean) and `openHouse` (string) on a listing power
-  the "Just Listed"/"Open Houses" tabs on `/listings/` (`src/_includes/js/listings-filter.js`)
+  the "All"/"Just Listed"/"Open Houses" buttons on `/listings/` (`src/_includes/js/listings-filter.js`)
   and the "New" tag / open-house banner on its cards and detail page. Both are manual
   flags, same spirit as `isSample` — nothing expires or clears itself automatically.
+  Despite the `listings-tabs` class names, these are a `role="group"` of toggle buttons
+  (`aria-pressed`, styled on `[aria-pressed="true"]`), not ARIA tabs — they filter the one
+  grid rather than switch tab panels, so don't add `role="tab"` back without real
+  tabpanels and arrow-key handling. After a filter change `apply()` writes a translated
+  count (`listings.countShown`/`countShownOne`/`countNone`) into the sr-only
+  `role="status"` `#listings-count` (debounced 400ms for the search box; never on plain
+  page load). The map is a labeled `role="region"` with a focus-revealed "Skip map" link
+  (`#listings-map-skip`, hidden by `listings-map.js` when there's nothing to map).
 - **All-listings map**: `src/_includes/js/listings-map.js` (Leaflet + OpenStreetMap
   tiles, no API key) renders a pin for every listing with `lat`/`lng` set, on
   `/listings/` only — its `<script>`/`<link>` tags are gated behind
   `{% if page.url == "/listings/" %}` in `base.njk` so no other page pays for the
-  ~150KB library. It listens for the `listings:filtered` CustomEvent
+  ~150KB library. Leaflet is self-hosted: the `leaflet` npm dependency's `dist/` files
+  are passed through to `/assets/leaflet-<version>/` (`leafletDir` in
+  `eleventy.config.cjs`) — no unpkg/CDN request. If Leaflet fails to load, the script
+  hides the map container instead of leaving an empty box. It listens for the `listings:filtered` CustomEvent
   (`listings-filter.js` dispatches it at the end of every `apply()`) to keep pins in
   sync with the page's own filters, and for `lang:changed` (`i18n.js` dispatches it
   from `applyAll()`) to re-translate open popups. Adding a new script that filters or
@@ -168,6 +235,15 @@ page's `titleKey` front matter — see README.md — to the DOM) power the EN/ES
   page's "Request a Showing" quick-action button) check the box and reveal the fields on
   click. Don't split this back into two forms without also reverting the quick-action
   buttons, which both point at the merged form's single `#ask-about-listing` anchor now.
+- **SEO titles and site origin**: `seoTitle` (optional front matter, used verbatim as
+  `<title>`/`og:title`) and `seoTitleEs` (full Spanish title, swapped in by `i18n.js`
+  via `data-i18n-title-full-es`; without it a `seoTitle` page stays English in Spanish
+  mode). Neighborhood guides compute both in `neighborhoods.json`. The site origin is
+  defined once, in `eleventy.config.cjs` (`siteOrigin` + `sitePathPrefix` -> `siteUrl`,
+  all exposed as globals); sitemap, feed, robots.txt and JSON-LD use them, so never hardcode
+  the host. Adding a domain: set `siteOrigin`, set `sitePathPrefix` to `""`, add and pass
+  through a `CNAME` (full steps in README.md's "SEO" section). `robots.txt` is ignored on
+  a GitHub Pages project path.
 - **Deployment**: pushes to `main` build the site and deploy to GitHub Pages;
   pull requests run the build to catch errors but do not deploy.
 
@@ -198,8 +274,10 @@ page's `titleKey` front matter — see README.md — to the DOM) power the EN/ES
 
 - Don't commit `dev/` or `docs/` — both are build output
 - Don't add a runtime backend/server — this is a static site by design
-- Don't remove the `assetPaths` content-hashing — it's what makes the CDN cache safe
-  to set far-future/immutable
+- Don't remove the `assetPaths` content-hashing, the `i18nAssetPath` hash, or the
+  `versionedAsset` `?v=` on scripts — they keep a deploy from mixing new HTML with
+  cached old CSS/JS, and make far-future/immutable caching safe once a CDN that can set
+  it sits in front (GitHub Pages itself can't; it always sends `max-age=600`)
 - Don't remove the Equal Housing Opportunity statement or the "independently owned
   and operated" disclaimer from the footer (`components/footer.njk`) — both are
   standard elements of real-estate marketing; check with Julia's broker before
