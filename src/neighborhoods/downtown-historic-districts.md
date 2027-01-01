@@ -1,6 +1,8 @@
 ---
 title: "Downtown & the Historic Districts"
 titleEs: "El centro y los distritos históricos"
+seoTitle: "Historic Downtown Las Cruces Homes · Julia Ketsaa"
+seoTitleEs: "Casas en el centro histórico de Las Cruces · Julia Ketsaa"
 order: 2
 summary: "The original heart of Las Cruces: a walkable downtown, the farmers market on Main Street, and two historic neighborhoods full of adobe and railroad-era homes."
 summaryEs: "El corazón original de Las Cruces: un centro para recorrer a pie, el mercado de agricultores en Main Street y dos barrios históricos llenos de casas de adobe y de la época del ferrocarril."

@@ -51,7 +51,7 @@ standard, typically required elements of real-estate marketing materials.
 ## What's on the site
 
 **Listings** (`/listings/`) — search, status/beds/baths filters, sort, a
-"Just Listed"/"Open Houses"/"All Listings" tab bar, an interactive map
+"Just Listed"/"Open Houses"/"All Listings" filter-button bar, an interactive map
 showing every geocoded listing (see "All-listings map" below), a "Saved
 only" toggle, and a live-updating count/compare link. Each card links to a
 full detail page — see "Listing detail page layout" below for what's on
@@ -72,7 +72,10 @@ This Property" form (which also carries an "I'd also like to schedule a
 tour" checkbox that reveals tour-specific fields — a combined form,
 kept as one section instead of two, to keep the listing page shorter).
 All four are fully built and validated but **not connected to a real
-backend yet** — see "What isn't connected yet" below.
+backend yet** — see "What isn't connected yet" below. Until then, a form
+keeps what the visitor typed and offers Call / Text / Email links (the
+email prefilled from the form), and a short note above each submit button
+says calling or texting is the fastest way to reach Julia.
 
 **Other pages** — [FAQ](https://sebastiansells13-bot.github.io/julia-ketsaa-remax/faq/)
 (generic buying/selling questions, `FAQPage` schema), [Why Live in Las Cruces](https://sebastiansells13-bot.github.io/julia-ketsaa-remax/why-las-cruces/)
@@ -96,10 +99,19 @@ buyer/seller-tips posts.
 JSON-LD block sitewide, a `RealEstateListing` block per listing, a
 `BreadcrumbList` block per listing, and `FAQPage` on the FAQ page.
 
-**Accessibility** — a skip-to-content link, a labeled nav landmark, `alt`
-text on real content images, `loading="lazy"` on below-the-fold images,
-and a dedicated [Accessibility Statement](https://sebastiansells13-bot.github.io/julia-ketsaa-remax/accessibility/)
-with a footer note pointing visitors to the office phone number for help.
+**Accessibility** (targets WCAG 2.2 AA) — a skip-to-content link, a labeled
+nav landmark, `alt` text on real content images, `loading="lazy"` on
+below-the-fold images, a mobile menu that scrolls within the screen and
+closes on Escape or when focus leaves it, a listing photo lightbox built on
+a native modal `<dialog>` (focus trapped, Escape closes, arrow keys step
+through photos, "Photo 2 of 8, <address>" alt text), toggle-button
+listing filters with a screen-reader result count, a "Skip map" link before
+the Listings map, and a `prefers-reduced-motion` override in `global.scss`
+that turns off transitions and hover lifts. There's a dedicated
+[Accessibility Statement](https://sebastiansells13-bot.github.io/julia-ketsaa-remax/accessibility/)
+(with a "Known limitations" list and a "Last reviewed" date — update that
+date when you re-check the site) and a footer note pointing visitors to the
+office phone number for help.
 
 **English/Spanish toggle** — an EN/ES switch in the header (persisted per
 visitor via `localStorage`) translates this site's own chrome: nav, footer,
@@ -158,6 +170,13 @@ on-page message instead of submitting until it's pointed at a real backend:
   or `listing-inquiry-form.njk`) at a real service (Formspree, Netlify Forms,
   etc.) to go live
 
+While unconnected, submitting doesn't clear the form: the status message is
+followed by Call / Text / Email links (`window.renderContactFallback` in
+`src/_includes/js/site-data.js`; phone and email come from `business.json`
+via `window.SITE_CONTACT` in `base.njk`). A form sets its email subject with
+`data-mail-subject`. Once a real `data-endpoint` is set, the note and
+fallback links stop appearing and the form submits normally.
+
 `src/privacy.njk` describes this accurately today — update it when any of
 the above gets connected, or if analytics gets added.
 
@@ -197,6 +216,44 @@ photo until Julia sends a real headshot. Add it via the CMS, or drop a file
 in `src/_includes/img/agent/` and set the `photo` field in
 `src/_data/business.json` to match.
 
+## SEO: titles, structured data, and the domain
+
+- **Titles.** `base.njk` builds `<title>` as "Page · Julia Ketsaa" by default.
+  A page can set an optional `seoTitle` in its front matter to use a full
+  keyword title instead ("Las Cruces" + service, brand last, under about 60
+  characters); it's also used as `og:title`/`twitter:title`. Neighborhood
+  guides get one automatically ("Homes in <name>, Las Cruces NM · Julia
+  Ketsaa", from `src/neighborhoods/neighborhoods.json`); a guide can override
+  it with its own `seoTitle`/`seoDescription` (CMS fields), and the
+  description falls back to the summary. Keep the " · Julia Ketsaa" ending
+  by hand, since `seoTitle` is used verbatim.
+- **Spanish tab title.** Pages with a `seoTitle` have no per-page dictionary
+  key, so `seoTitleEs` (the complete Spanish title) is swapped in whole by
+  `i18n.js` (`data-i18n-title-full-es`). A `seoTitle` page without a
+  `seoTitleEs` simply keeps its English title in Spanish mode. Pages without
+  `seoTitle` still use `titleKey`/`titleEs` and swap only the part before
+  " · ".
+- **Structured data.** `RealEstateAgent` (sitewide, with `areaServed`,
+  `parentOrganization` RE/MAX Classic Realty, and `sameAs`/`image` once
+  `business.social`/`business.photo` are filled in), `BreadcrumbList` on
+  neighborhood guides and listings, `BlogPosting` on posts (`og:type`
+  "article"), `FAQPage`, and `RealEstateListing`. Builders live in
+  `eleventy.config.cjs`.
+- **robots.txt.** On a GitHub Pages project URL (`/julia-ketsaa-remax/`)
+  crawlers only read `robots.txt` at the host root, so ours is ignored until
+  a custom domain is set. Meanwhile, submit
+  `https://sebastiansells13-bot.github.io/julia-ketsaa-remax/sitemap.xml` in
+  Google Search Console (and Bing Webmaster Tools) directly.
+- **Adding a custom domain.** The site origin lives in one place,
+  `eleventy.config.cjs`; the sitemap, feed, robots.txt, canonical links,
+  Open Graph tags, and JSON-LD all derive from it. When Julia picks a domain:
+  1. Set `siteOrigin` to `https://<her-domain>` and `sitePathPrefix` to `""`.
+  2. Add a `CNAME` file containing the domain and pass it through
+     (`addPassthroughCopy("CNAME")`, next to `.nojekyll`).
+  3. Set the domain in the repo's Settings > Pages and wait for the
+     certificate; update the Google Maps key's allowed referrers.
+  4. Re-submit the sitemap in Search Console.
+
 ## Address autocomplete (optional)
 
 The Home Value form's Property Address field can offer Google-style
@@ -233,7 +290,10 @@ every listing that has `lat`/`lng` set, alongside the card grid — click a
 pin's popup link to go straight to that listing's page. It's built on
 [Leaflet](https://leafletjs.com/) + free OpenStreetMap tiles
 (`src/_includes/js/listings-map.js`), loaded only on this one page (not
-sitewide) since no other page needs a map library. This needs **no API
+sitewide) since no other page needs a map library. Leaflet itself is
+self-hosted (the `leaflet` npm package, copied to
+`/assets/leaflet-<version>/` at build time) rather than pulled from a CDN;
+only the map tiles come from OpenStreetMap, as the Privacy Notice says. This needs **no API
 key and no billing account** — unlike the address autocomplete above, it
 just works, the same free approach Julia's own RE/MAX Classic Realty
 broker site (BoldTrail) uses for its map search.
@@ -300,8 +360,12 @@ concrete reason, not an oversight:
 
 The EN/ES buttons in the header (`src/_includes/components/header.njk`) are
 powered by two scripts sharing one dictionary, `src/_data/i18n.json`
-(`{ "key": { "en": "...", "es": "..." } }`), loaded into every page as a
-`#i18n-data` JSON island:
+(`{ "key": { "en": "...", "es": "..." } }`). At build time
+`src/i18n-dictionary.njk` turns it into one content-hashed script,
+`/assets/js/i18n.<hash>.js` (defining `window.I18N_DATA`), which every page
+loads just before `i18n-runtime.js` — so the ~50 KB dictionary is
+downloaded once and cached rather than inlined into every page's HTML, and
+its file name changes whenever `i18n.json` does:
 
 - **`i18n-runtime.js`** loads first, before every other script, and just
   exposes `window.t(key, vars)` and `window.i18nLang()`. Any script that
@@ -394,10 +458,43 @@ this toggle.
 
 ## Local development
 
+Needs Node 22 or newer (`.nvmrc`; `nvm use` picks it up).
+
 ```bash
 npm install
 npm start
 ```
+
+## Hero image
+
+The homepage photo (`src/index.njk`) is a `<picture>` with pre-sized width
+variants committed under `src/_includes/img/hero/`: `realty-hero-640`,
+`-1024` and `-1600` as both `.webp` and `.jpg`, plus the 1920px original
+`realty-hero.jpg` and its `realty-hero.webp`. Browsers that support WebP
+pick from the WebP `srcset`, others from the JPG one (`sizes="100vw"`), so
+a phone downloads a ~30–70 KB file instead of the ~400 KB original.
+`realty-hero.jpg` is also the social-preview `og:image`, so keep that name.
+
+To swap the photo, replace `realty-hero.jpg` (1920px wide) and regenerate
+the other seven files with sharp at the same widths (WebP quality ~75, JPG
+quality ~78 with mozjpeg), keeping the `width`/`height` attributes in
+`src/index.njk` in line with the new photo's aspect ratio. Because every
+JPG there has a `.webp` sibling, the CI image step
+(`scripts/optimize-media.mjs`) leaves them alone instead of converting them
+a second time. Every other image under `img/` gets a WebP copy in CI, with
+its longest edge capped at 1600px (and is kept as-is if the WebP would be
+larger).
+
+## Caching
+
+GitHub Pages serves every file with `Cache-Control: max-age=600` and
+doesn't let a site change that. So that a deploy never pairs new HTML with
+a stale CSS or JS file from the previous one, the stylesheet and the
+translation dictionary carry a content hash in their file names, every
+`/js/` script URL gets a `?v=<content hash>` (the `versionedAsset` filter
+in `eleventy.config.cjs`), and Leaflet lives under a version-numbered
+folder. The same hashes make far-future/immutable caching safe once the
+site moves behind a CDN that can set that header.
 
 ## Deploy
 

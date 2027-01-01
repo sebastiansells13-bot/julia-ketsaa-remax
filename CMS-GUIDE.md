@@ -45,13 +45,17 @@ You can update your site's content without touching any code.
   guide itself, and an optional Spanish version of each. To stay within fair
   housing rules, describe the place — history, housing styles, amenities,
   things to check before buying — and never the kind of people who live
-  there (families, retirees, students, and so on).
+  there (families, retirees, students, and so on). Two optional fields,
+  **Search Result Title** and **Search Result Description**, control how the
+  guide looks in Google; leave them blank and they're built for you.
 - **How I Can Help** — the three service cards shown on the Home and How I Help
   pages. Each card has an optional **Service Name (Spanish)** and
   **Description (Spanish)** — shown when a visitor switches the site to
   Spanish; leave them blank and the English text shows in both languages.
   If you change a card's English text, please update its Spanish at the
-  same time.
+  same time. Each card also has an optional **Link** — a page on the site
+  (for example `/listings/` or `/home-value/`) that the whole card clicks
+  through to; leave it blank and the card isn't clickable.
 - **Testimonials** — client quotes shown on the homepage.
 - **Agent & Business Info** — your name, brokerage, tagline, contact details,
   license text and number, and bio shown across the site. Tagline, bio, and

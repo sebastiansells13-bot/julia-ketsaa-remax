@@ -2,18 +2,21 @@
   "list": [
     {
       "title": "Buying a Home",
+      "link": "/listings/",
       "titleEs": "Comprar una casa",
       "description": "From your first search to closing day, guidance at every step of buying in the Las Cruces area.",
       "descriptionEs": "Desde su primera búsqueda hasta el día del cierre, orientación en cada paso de la compra de su casa en el área de Las Cruces."
     },
     {
       "title": "Selling Your Home",
+      "link": "/home-value/",
       "titleEs": "Vender su casa",
       "description": "Pricing strategy, staging advice, and access to RE/MAX's marketing network to help you price and present your home well.",
       "descriptionEs": "Estrategia de precios, consejos de presentación y acceso a la red de mercadeo de RE/MAX para ayudarle a fijar el precio y presentar bien su casa."
     },
     {
       "title": "Free Market Analysis",
+      "link": "/home-value/",
       "titleEs": "Análisis de mercado gratuito",
       "description": "A no-obligation comparative market analysis, so you have a realistic range based on recent sales of comparable homes.",
       "descriptionEs": "Un análisis comparativo de mercado sin compromiso, para que tenga un rango realista basado en ventas recientes de casas comparables."

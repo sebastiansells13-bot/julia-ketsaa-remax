@@ -13,6 +13,7 @@
     data-endpoint="CONTACT_FORM_ENDPOINT_NOT_CONFIGURED"
     data-not-connected-key="contactform.notConnected"
     data-success-key="contactform.success"
+    data-mail-subject="Website message from {name}"
     method="post"
   >
     <div class="contact-form__row">
@@ -31,6 +32,7 @@
       <label for="contact-message" data-i18n="form.message">Message</label>
       <textarea id="contact-message" name="message" rows="5" required></textarea>
     </div>
+    <p class="contact-form__note" data-lead-form-note hidden data-i18n="form.notConnectedNote">This form isn't connected yet, so calling or texting Julia is the fastest way to reach her.</p>
     <button type="submit" data-i18n="contact.sendMessageButton">Send Message</button>
     <p class="contact-form__status" data-lead-form-status role="status" aria-live="polite"></p>
   </form>

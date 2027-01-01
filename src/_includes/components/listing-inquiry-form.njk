@@ -21,6 +21,7 @@
     data-endpoint="LISTING_INQUIRY_ENDPOINT_NOT_CONFIGURED"
     data-not-connected-key="inquiry.notConnected"
     data-success-key="inquiry.success"
+    data-mail-subject="Inquiry about {listing}"
     data-message-vars="{{ {"address": listing.address} | dump }}"
     method="post"
   >
@@ -65,6 +66,7 @@
       <label for="inquiry-message" data-i18n="form.message">Message</label>
       <textarea id="inquiry-message" name="message" rows="4" data-i18n="listingdetail.inquiryDefault" data-i18n-vars="{{ {address: listing.address} | dump }}">I'm interested in {{ listing.address }}. Please send me more information.</textarea>
     </div>
+    <p class="contact-form__note" data-lead-form-note hidden data-i18n="form.notConnectedNote">This form isn't connected yet, so calling or texting Julia is the fastest way to reach her.</p>
     <button type="submit" data-i18n="form.submit">Submit</button>
     <p class="contact-form__status" data-lead-form-status role="status" aria-live="polite"></p>
   </form>

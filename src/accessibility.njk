@@ -8,11 +8,22 @@ permalink: /accessibility/
 <div class="wrapper privacy-page">
   <h1 data-i18n="accessibility.heading">Accessibility Statement</h1>
 
-  <p>{{ business.name }} <span data-i18n="accessibility.p1">is committed to making this website usable by everyone, including people who use assistive technology like a screen reader, screen magnifier, or keyboard-only navigation. This site aims to meet the Web Content Accessibility Guidelines (WCAG) 2.1 Level AA, and includes a skip-to-content link, labeled navigation, descriptive text on real content images, and keyboard-operable menus, forms, and interactive widgets (the photo gallery, mortgage calculator, and listing filters included).</span></p>
+  <p>{{ business.name }} <span data-i18n="accessibility.p1">is committed to making this website usable by everyone, including people who use assistive technology like a screen reader, screen magnifier, or keyboard-only navigation. This site aims to meet the Web Content Accessibility Guidelines (WCAG) 2.2 Level AA. It includes a skip-to-content link, labeled navigation, descriptive text on real content images, and keyboard-operable menus, forms, and interactive features (the photo gallery, mortgage calculator, and listing filters included), and it respects your device's reduced-motion setting.</span></p>
 
   <h2 data-i18n="accessibility.needHelpHeading">Should you need help</h2>
-  <p><span data-i18n="accessibility.needHelpPre">If any page or feature on this site is difficult to use with the technology or approach that works for you, please don't struggle with it alone — call or text</span> {{ business.phoneCell }}, <span data-i18n="accessibility.needHelpOr">or</span> <a href="/contact/" data-i18n="accessibility.contactPageLink">reach out through the contact page</a><span data-i18n="accessibility.needHelpPost">, and Julia will help you directly or get you the information another way.</span></p>
+  {# The commas and "or" between the contact methods live inside each
+     language's string (Spanish drops the serial comma before "o") — see the
+     comment in src/privacy.njk's "Maps and location services" paragraph. #}
+  <p><span data-i18n="accessibility.needHelpPre">If any page or feature on this site is difficult to use with the technology or approach that works for you, please don't struggle with it alone — call or text</span> <a href="tel:{{ business.phoneCell }}">{{ business.phoneCell }}</a><span data-i18n="accessibility.needHelpOffice">, call the office at</span> <a href="tel:{{ business.phoneOffice }}">{{ business.phoneOffice }}</a><span data-i18n="accessibility.needHelpEmail">, or email</span> <a href="mailto:{{ business.email }}">{{ business.email }}</a><span data-i18n="accessibility.needHelpPost">, and Julia will help you directly or get you the information another way.</span></p>
+
+  <h2 data-i18n="accessibility.limitationsHeading">Known limitations</h2>
+  <ul>
+    <li data-i18n="accessibility.limitMaps">Embedded maps and listing video tours come from third-party services (Google Maps, OpenStreetMap, YouTube, or Vimeo) and may not work fully with a screen reader or keyboard. Every address shown on a map is also written out as text on the same page.</li>
+    <li data-i18n="accessibility.limitForms">The contact, home value, newsletter, and listing inquiry forms aren't connected to an email service yet. Submitting one shows a message instead of sending anything, so for now please call, text, or email Julia directly.</li>
+  </ul>
 
   <h2 data-i18n="accessibility.ongoingHeading">Ongoing effort</h2>
   <p data-i18n="accessibility.ongoingBody">Accessibility is an ongoing effort, not a one-time fix. If you notice something on this site that doesn't work well with assistive technology, please let us know — that feedback is used to fix it.</p>
+
+  <p class="privacy-page__updated"><span data-i18n="accessibility.lastReviewed">Last reviewed:</span> <time datetime="2026-12-08" data-i18n-date>08 Dec 2026</time></p>
 </div>
