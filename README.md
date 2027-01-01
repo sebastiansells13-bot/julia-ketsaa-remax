@@ -116,7 +116,7 @@ office phone number for help.
 **English/Spanish toggle** — an EN/ES switch in the header (persisted per
 visitor via `localStorage`) translates this site's own chrome: nav, footer,
 every form's labels/buttons, and the static marketing pages (Home, About,
-Contact, Home Value, FAQ intro, 404, Why Live in Las Cruces, Relocating,
+Contact, Home Value, FAQ, 404, Why Live in Las Cruces, Relocating,
 Mortgage Calculator, Fair Housing, Accessibility), plus Julia's optional
 `*Es` Spanish fields on CMS content (bio, services, listings, blog posts,
 neighborhood guides). See "How the language toggle
@@ -159,7 +159,7 @@ through the CMS.
 
 ## What isn't connected yet
 
-Five forms are fully built and validated, but each shows an honest
+Four forms are fully built and validated, but each shows an honest
 on-page message instead of submitting until it's pointed at a real backend:
 
 - **Newsletter** (footer) — see the comment atop `src/_includes/js/newsletter.js`
