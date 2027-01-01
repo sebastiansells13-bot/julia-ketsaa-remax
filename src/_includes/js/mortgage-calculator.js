@@ -11,17 +11,32 @@
   const termSelect = document.getElementById("mc-term");
   const result = document.getElementById("mc-result");
 
-  const startingPrice = parseInt((calc.dataset.price || "0").replace(/[^0-9]/g, ""), 10) || 0;
+  const startingPrice = Math.round(parseFloat((calc.dataset.price || "0").replace(/[^0-9.]/g, ""))) || 0;
   priceInput.value = startingPrice;
 
   function formatCurrency(amount) {
     return "$" + Math.round(amount).toLocaleString("en-US");
   }
 
+  // A blank or out-of-range field has no honest answer: treating an empty
+  // rate as 0% would show a payment far lower than any real loan's.
+  function isUsable(input) {
+    return input.value !== "" && !input.validity.rangeUnderflow && !input.validity.rangeOverflow;
+  }
+
+  function show(text) {
+    if (result.textContent !== text) result.textContent = text;
+  }
+
   function compute() {
-    const price = Math.max(0, parseFloat(priceInput.value) || 0);
-    const downPct = Math.min(100, Math.max(0, parseFloat(downInput.value) || 0));
-    const annualRate = Math.max(0, parseFloat(rateInput.value) || 0);
+    if (![priceInput, downInput, rateInput].every(isUsable)) {
+      show("—");
+      return;
+    }
+
+    const price = parseFloat(priceInput.value);
+    const downPct = parseFloat(downInput.value);
+    const annualRate = parseFloat(rateInput.value);
     const years = parseInt(termSelect.value, 10) || 30;
 
     const loanAmount = price * (1 - downPct / 100);
@@ -40,7 +55,7 @@
 
     if (!isFinite(monthlyPayment) || monthlyPayment < 0) monthlyPayment = 0;
     const perMonth = window.t ? window.t("mortgagecalc.perMonth") : " / mo";
-    result.textContent = formatCurrency(monthlyPayment) + perMonth;
+    show(formatCurrency(monthlyPayment) + perMonth);
   }
 
   [priceInput, downInput, rateInput, termSelect].forEach(function (el) {
@@ -49,6 +64,9 @@
   });
 
   compute();
+  // Announce recalculated payments to screen readers — set only after the
+  // first render, so plain page load stays quiet.
+  result.setAttribute("role", "status");
   // Re-render with the translated "/mo" suffix on a language switch.
   window.addEventListener("lang:changed", compute);
 })();

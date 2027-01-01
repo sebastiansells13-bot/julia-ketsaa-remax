@@ -136,7 +136,9 @@ exist. Every one of them:
   Real photos go in `image` (cover) and optionally `images` (additional
   gallery photos) — see CMS-GUIDE.md.
 - Gets `<meta name="robots" content="noindex, nofollow">` and is excluded
-  from the sitemap, so none of it turns up in Google
+  from the sitemap (real listings are added to it automatically), so none of
+  it turns up in Google. The Compare table, map popups, and Recently Viewed
+  strip mark it "Sample" too (`window.sampleSuffix` in `site-data.js`)
 
 Two of the four samples also demonstrate the optional `justListed` (boolean)
 and `openHouse` (free-text date/time) fields — set `justListed: true` on a

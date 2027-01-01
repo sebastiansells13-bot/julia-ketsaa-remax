@@ -8,4 +8,8 @@ eleventyExcludeFromCollections: true
   {%- for item in collections.all %}
   <url><loc>{{ siteOrigin }}{{ item.url | url }}</loc></url>
   {%- endfor %}
+  {#- Listing pages sit outside collections; samples are noindexed, so only real ones go in. #}
+  {%- for listing in listings.list %}{% if not listing.isSample %}
+  <url><loc>{{ siteUrl }}/listings/{{ listing.address | slugify }}/</loc></url>
+  {%- endif %}{% endfor %}
 </urlset>

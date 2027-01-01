@@ -26,7 +26,7 @@
 {% from "macros/bilingual.njk" import bilingual %}
 {% macro listingCard(listing, options) %}
 {% set slug = listing.address | slugify %}
-<div class="listing-card" data-slug="{{ slug }}"{% if options.filterAttrs %} data-status="{{ listing.status | slugify }}" data-beds="{{ listing.beds }}" data-baths="{{ listing.baths }}" data-sqft="{{ listing.sqft }}" data-price="{{ listing.price }}" data-just-listed="{{ 'true' if listing.justListed else 'false' }}" data-open-house="{{ 'true' if listing.openHouse else 'false' }}" data-search="{{ (listing.address + ' ' + listing.location + ' ' + listing.blurb + ' ' + (listing.blurbEs or '')) | lower }}"{% endif %}>
+<div class="listing-card" data-slug="{{ slug }}"{% if options.filterAttrs %} data-status="{{ listing.status | slugify }}" data-beds="{{ listing.beds }}" data-baths="{{ listing.baths }}" data-sqft="{{ listing.sqft }}" data-price="{{ listing.price }}" data-just-listed="{{ 'true' if listing.justListed else 'false' }}" data-open-house="{{ 'true' if listing.openHouse else 'false' }}" data-search="{{ (listing.address + ' ' + listing.location + ' ' + listing.blurb + ' ' + (listing.blurbEs or '') + ' ' + ((listing.features or []) | join(' ')) + ' ' + ((listing.featuresEs or []) | join(' '))) | lower }}"{% endif %}>
   <a class="listing-card__link" href="/listings/{{ slug }}/" aria-label="View details for {{ listing.address }}" data-i18n-attr="aria-label:listingcard.viewDetails" data-i18n-vars="{{ {address: listing.address} | dump }}"></a>
   <div class="listing-card__media">
     {% if listing.image %}

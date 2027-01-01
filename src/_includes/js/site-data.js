@@ -20,6 +20,13 @@
     }
   };
 
+  // " · Sample" after the price/status of an `isSample` listing, for the
+  // places scripts show one without its card's badge (Compare table, map
+  // popups, Recently Viewed) — "" for a real listing.
+  window.sampleSuffix = function (listing) {
+    return listing.isSample && window.t ? " · " + window.t("listings.sampleBadge") : "";
+  };
+
   window.readJSONArray = function (key) {
     try {
       var raw = window.localStorage.getItem(key);

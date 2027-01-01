@@ -32,13 +32,19 @@
   const originalOrder = cards.slice();
 
   function priceValue(card) {
-    return parseInt((card.dataset.price || "0").replace(/[^0-9]/g, ""), 10) || 0;
+    return parseFloat((card.dataset.price || "0").replace(/[^0-9.]/g, "")) || 0;
   }
 
   // Beds/baths/sqft can be fractional (e.g. 2.5 baths) — parseFloat handles
   // both whole and fractional values.
   function numValue(card, key) {
     return parseFloat(card.dataset[key]) || 0;
+  }
+
+  // Lowercase and drop accents, so "recamaras" typed on a phone still finds
+  // "recámaras".
+  function normalize(text) {
+    return (text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   }
 
   function isSaved(card) {
@@ -73,7 +79,7 @@
   // announceDelay: milliseconds to wait before announcing the new count, or
   // undefined to update silently (initial load, a save elsewhere).
   function apply(announceDelay) {
-    const search = (searchInput.value || "").trim().toLowerCase();
+    const search = normalize(searchInput.value).trim();
     const status = statusSelect.value;
     const minBeds = parseFloat(bedsSelect.value) || 0;
     const minBaths = parseFloat(bathsSelect.value) || 0;
@@ -81,7 +87,7 @@
     const sort = sortSelect.value;
 
     const visible = cards.filter(function (card) {
-      const matchesSearch = !search || (card.dataset.search || "").indexOf(search) !== -1;
+      const matchesSearch = !search || normalize(card.dataset.search).indexOf(search) !== -1;
       const matchesStatus = status === "all" || card.dataset.status === status;
       const matchesBeds = numValue(card, "beds") >= minBeds;
       const matchesBaths = numValue(card, "baths") >= minBaths;
