@@ -17,9 +17,11 @@
       </ul>
       <div class="lang-toggle" role="group" aria-label="Language" data-i18n-attr="aria-label:nav.languageLabel">
         {# Each button is named in its own language (and marked lang= so a
-           screen reader pronounces it right), whichever language is active. #}
-        <button type="button" class="lang-toggle__btn" data-lang-toggle="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
-        <button type="button" class="lang-toggle__btn" data-lang-toggle="es" lang="es" aria-label="Español" aria-pressed="false">ES</button>
+           screen reader pronounces it right), whichever language is active.
+           The name starts with the visible "EN"/"ES" so voice control can
+           target what's on screen (WCAG 2.5.3 Label in Name). #}
+        <button type="button" class="lang-toggle__btn" data-lang-toggle="en" lang="en" aria-label="EN, English" aria-pressed="true">EN</button>
+        <button type="button" class="lang-toggle__btn" data-lang-toggle="es" lang="es" aria-label="ES, Español" aria-pressed="false">ES</button>
       </div>
     </nav>
   </div>

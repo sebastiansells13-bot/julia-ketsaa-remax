@@ -119,8 +119,9 @@ Keep it up to date as the site diverges from the template.
   `overscroll-behavior: contain`); `nav.js` also closes it on Escape (focus returns to
   `#nav-toggle`) and when focus moves to something outside the header, and keeps
   `aria-expanded` in sync. Anything new you add inside the header stays "in" the menu
-  for that focus check. The EN/ES buttons are named "English"/"Español" (`aria-label`
-  + `lang`) — fixed in each language's own name, not translated.
+  for that focus check. The EN/ES buttons are named "EN, English"/"ES, Español"
+  (`aria-label` + `lang`) — fixed in each language's own name, not translated, and
+  starting with the visible text so voice control can target it (WCAG 2.5.3).
 - **Reduced motion**: `global.scss` ends with a `prefers-reduced-motion: reduce` block
   that zeroes transitions/animations and cancels the hover "lift" (`translateY`) on
   cards and buttons by selector name. Add any new hover-lift selector to that list.

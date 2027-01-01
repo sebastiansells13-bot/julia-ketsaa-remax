@@ -57,7 +57,7 @@
     const statusKey = "status." + listing.status.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     return (
       "<strong>" + listing.address + "</strong><br>" +
-      listing.price + " · " + window.t(statusKey) + "<br>" +
+      listing.price + " · " + window.t(statusKey) + window.sampleSuffix(listing) + "<br>" +
       '<a href="' + href + '">' + window.t("listingdetail.viewListing") + "</a>"
     );
   }

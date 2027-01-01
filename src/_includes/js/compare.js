@@ -15,7 +15,7 @@
 
   function rows() {
     return [
-      { label: window.t("listings.statusLabel"), get: (l) => window.t(statusKey(l.status)) },
+      { label: window.t("listings.statusLabel"), get: (l) => window.t(statusKey(l.status)) + window.sampleSuffix(l) },
       { label: window.t("listingdetail.priceLabel"), get: (l) => l.price },
       { label: window.t("listingdetail.beds"), get: (l) => l.beds },
       { label: window.t("listingdetail.baths"), get: (l) => l.baths },
@@ -51,9 +51,10 @@
     tbody.innerHTML = "";
 
     const headRow = document.createElement("tr");
-    headRow.appendChild(document.createElement("th"));
-    listings.forEach(function (item) {
+    headRow.appendChild(document.createElement("td"));
+    listings.forEach(function (item, index) {
       const th = document.createElement("th");
+      th.scope = "col";
       const a = document.createElement("a");
       a.href = (window.SITE_BASE || "") + "/listings/" + item.slug + "/";
       a.textContent = item.address;
@@ -63,8 +64,15 @@
       removeBtn.type = "button";
       removeBtn.className = "compare-table__remove";
       removeBtn.textContent = window.t("compare.remove");
+      removeBtn.setAttribute("aria-label", window.t("compare.removeAria", { address: item.address }));
       removeBtn.addEventListener("click", function () {
         window.SavedListings.toggle(item.slug);
+        // The table was just rebuilt without this button; keep keyboard
+        // focus nearby instead of dropping it to the top of the page.
+        const next = wrap.hidden
+          ? emptyState.querySelector("a")
+          : table.querySelectorAll(".compare-table__remove")[Math.min(index, listings.length - 2)];
+        if (next) next.focus();
       });
       th.appendChild(removeBtn);
       headRow.appendChild(th);
@@ -74,6 +82,7 @@
     rows().forEach(function (row) {
       const tr = document.createElement("tr");
       const th = document.createElement("th");
+      th.scope = "row";
       th.textContent = row.label;
       tr.appendChild(th);
       listings.forEach(function (item) {

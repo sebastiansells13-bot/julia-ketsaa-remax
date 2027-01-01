@@ -299,6 +299,7 @@
   "compare.emptyPost": { "en": "and tap the star on any card to add it here.", "es": "y toque la estrella en cualquier tarjeta para agregarla aquí." },
   "compare.location": { "en": "Location", "es": "Ubicación" },
   "compare.remove": { "en": "Remove", "es": "Quitar" },
+  "compare.removeAria": { "en": "Remove {address}", "es": "Quitar {address}" },
 
   "privacy.heading": { "en": "Privacy Notice", "es": "Aviso de privacidad" },
   "privacy.introPre": { "en": "This is a plain-language summary, not a legal document. Questions?", "es": "Este es un resumen en lenguaje sencillo, no un documento legal. ¿Preguntas?" },

@@ -47,19 +47,27 @@
   if (!viewedListings.length) return;
 
   const list = strip.querySelector("ul");
-  viewedListings.forEach(function (item) {
-    const li = document.createElement("li");
-    const a = document.createElement("a");
-    a.href = (window.SITE_BASE || "") + "/listings/" + item.slug + "/";
-    a.innerHTML =
-      '<span class="recently-viewed__address">' +
-      item.address +
-      '</span><span class="recently-viewed__price">' +
-      item.price +
-      "</span>";
-    li.appendChild(a);
-    list.appendChild(li);
-  });
+  function render() {
+    list.innerHTML = "";
+    viewedListings.forEach(function (item) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = (window.SITE_BASE || "") + "/listings/" + item.slug + "/";
+      a.innerHTML =
+        '<span class="recently-viewed__address">' +
+        item.address +
+        '</span><span class="recently-viewed__price">' +
+        item.price +
+        window.sampleSuffix(item) +
+        "</span>";
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+  }
+
+  render();
+  // Only the sample marker is ever translated.
+  window.addEventListener("lang:changed", render);
 
   strip.hidden = false;
 })();

@@ -400,7 +400,6 @@
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  white-space: nowrap;
 }
 
 .equal-housing__icon {
@@ -2008,6 +2007,9 @@
 
   input {
     flex: 1;
+    // A search input's default width (~20 characters) would otherwise push
+    // the button past the edge of a narrow phone.
+    min-width: 0;
     padding: 0.55rem 0.75rem;
     border: 1px solid $color-border;
     border-radius: $radius-md;
@@ -2227,7 +2229,8 @@
     white-space: nowrap;
   }
 
-  thead th {
+  thead th,
+  thead td {
     background: $color-card-bg;
     vertical-align: top;
 
